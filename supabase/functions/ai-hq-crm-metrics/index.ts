@@ -37,7 +37,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405, headers);
 
   const authorization = req.headers.get("authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
   if (!tokenMatch) return json({ error: "Authentication required." }, 401, headers);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -66,12 +66,11 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await supabase
         .from(source.table)
         .select(source.column)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
         .range(offset, offset + pageSize - 1);
 
-      if (error) {
-        // RLS remains authoritative; do not fall back to elevated credentials.
-        return json({ error: "CRM metrics unavailable for this account." }, 403, headers);
-      }
+      if (error) return json({ error: "CRM metrics unavailable for this account." }, 403, headers);
 
       for (const row of data ?? []) {
         const raw = (row as Record<string, unknown>)[source.column];
@@ -82,11 +81,7 @@ Deno.serve(async (req: Request) => {
       const received = data?.length ?? 0;
       offset += received;
       finished = received < pageSize;
-
-      // Safety cap: fail closed rather than silently publish partial totals.
-      if (offset > 20000) {
-        return json({ error: "Dataset exceeds connector safety limit." }, 413, headers);
-      }
+      if (offset > 20000) return json({ error: "Dataset exceeds connector safety limit." }, 413, headers);
     }
 
     for (const [category, total] of counts.entries()) {
