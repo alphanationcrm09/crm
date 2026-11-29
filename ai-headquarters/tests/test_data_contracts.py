@@ -106,6 +106,8 @@ class DataContractTests(unittest.TestCase):
         self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
         self.assertNotIn('.select("*")', source)
         self.assertIn('supabase.rpc("is_admin_or_owner")', source)
+        self.assertIn('hasAal2 = claims.aal === "aal2"', source)
+        self.assertIn('adminData === true && hasAal2', source)
         self.assertIn('if (source.adminOnly && !isAdmin) continue;', source)
 
 
