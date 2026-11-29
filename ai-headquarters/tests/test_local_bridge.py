@@ -1,8 +1,10 @@
 import importlib.util
 import inspect
+import os
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
+import model_client
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("alpha_local_bridge", ROOT / "local_bridge.py")
@@ -23,6 +25,30 @@ class LocalBridgeTests(unittest.TestCase):
         self.assertFalse(handler._authorized())
         handler.headers = {"Origin": bridge.ALLOWED_ORIGIN, "Authorization": "Bearer wrong"}
         self.assertFalse(handler._authorized())
+
+
+    def test_preflight_allows_local_network_access_for_dashboard_origin(self):
+        handler = object.__new__(bridge.Handler)
+        handler.headers = {
+            "Origin": bridge.ALLOWED_ORIGIN,
+            "Access-Control-Request-Private-Network": "true",
+        }
+        handler.send_response = MagicMock()
+        handler.send_header = MagicMock()
+        handler.end_headers = MagicMock()
+        handler.do_OPTIONS()
+        handler.send_response.assert_called_once_with(204)
+        handler.send_header.assert_any_call("Access-Control-Allow-Private-Network", "true")
+
+    def test_ollama_host_rejects_prefix_spoofing(self):
+        with patch.dict(os.environ, {"ALPHA_OLLAMA_HOST": "http://127.0.0.1.attacker.example"}):
+            with self.assertRaises(ValueError):
+                model_client._settings()
+
+    def test_ollama_host_accepts_loopback(self):
+        with patch.dict(os.environ, {"ALPHA_OLLAMA_HOST": "http://127.0.0.1:11434"}):
+            host, _ = model_client._settings()
+            self.assertEqual(host, "http://127.0.0.1:11434")
 
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
