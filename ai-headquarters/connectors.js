@@ -135,7 +135,8 @@ async function connect(source) {
 
     sessions.set(source, client);
     $("password-" + source).value = "";
-    $("totp-" + source).value = "";
+    const totpInput = $("totp-" + source);
+    if (totpInput) totpInput.value = "";
     setStatus(source, "Signed in. Loading approved aggregate metrics…", "ok");
 
     const { data: response, error: invokeError } = await client.functions.invoke(config.functionName, {
