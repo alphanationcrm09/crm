@@ -31,12 +31,11 @@ button,input{font:inherit}.shell{max-width:1440px;margin:auto;padding:24px}.top{
 
   <article class="card integration-panel">
    <div class="sectionhead"><h2>Secure data connections</h2><span>Read-only · separate project sessions</span></div>
-   <p class="muted">Connect using your own authorized Supabase staff accounts. Project keys are public anon/publishable keys only. Passwords, keys and sessions are kept in page memory and are not saved to browser storage. Refreshing the page signs you out.</p>
+   <p class="muted">Connect using your own authorized Supabase staff accounts. The app uses each project's public publishable key; these keys are designed for browser use. Passwords and sessions are kept in page memory and are not saved to browser storage. Refreshing the page signs you out.</p>
    <div class="integration-grid">
     <section class="connection-card">
      <h3>CRM · Policy statuses; finance totals for admins</h3>
      <label for="url-crm">Project URL</label><input id="url-crm" autocomplete="off">
-     <label for="anon-crm">Public anon / publishable key</label><input id="anon-crm" type="password" autocomplete="off" placeholder="Paste public project key">
      <label for="email-crm">Authorized staff email</label><input id="email-crm" type="email" autocomplete="username" placeholder="Email">
      <label for="password-crm">Password</label><input id="password-crm" type="password" autocomplete="current-password" placeholder="Used for sign-in only">
      <div class="actions"><button id="connect-crm" type="button">Connect CRM</button><button id="disconnect-crm" class="secondary" type="button">Disconnect</button></div>
@@ -46,7 +45,6 @@ button,input{font:inherit}.shell{max-width:1440px;margin:auto;padding:24px}.top{
     <section class="connection-card">
      <h3>Website · Inquiry & appointment statuses</h3>
      <label for="url-website">Project URL</label><input id="url-website" autocomplete="off">
-     <label for="anon-website">Public anon / publishable key</label><input id="anon-website" type="password" autocomplete="off" placeholder="Paste public project key">
      <label for="email-website">Authorized staff email</label><input id="email-website" type="email" autocomplete="username" placeholder="Email">
      <label for="password-website">Password</label><input id="password-website" type="password" autocomplete="current-password" placeholder="Used for sign-in only">
      <label for="totp-website">Authenticator code (if MFA is required)</label><input id="totp-website" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
