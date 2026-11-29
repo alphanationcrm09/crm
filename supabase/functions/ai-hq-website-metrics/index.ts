@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405, headers);
 
   const authorization = req.headers.get("authorization") ?? "";
-  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) return json({ error: "Authentication required." }, 401, headers);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
