@@ -49,6 +49,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        # Support browsers that require an explicit Private Network Access grant.
+        if self.headers.get("Access-Control-Request-Private-Network", "").lower() == "true":
+            self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Max-Age", "300")
         self.send_header("Vary", "Origin")
         self.end_headers()
@@ -102,6 +105,7 @@ def main():
     if not args.token or len(args.token) < 32:
         parser.error("Provide a 32+ character token using --token or ALPHA_HQ_BRIDGE_TOKEN.")
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    server.daemon_threads = True
     server.token = args.token
     print("Alpha Nation local AI bridge listening on 127.0.0.1:8765")
     print("Allowed dashboard origin:", ALLOWED_ORIGIN)
