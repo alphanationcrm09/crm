@@ -5,9 +5,11 @@ import json
 import os
 from urllib.error import URLError, HTTPError
 from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
 
 DEFAULT_HOST = 'http://127.0.0.1:11434'
 DEFAULT_MODEL = 'qwen2.5:3b'
+MAX_MODEL_RESPONSE_BYTES = 512 * 1024
 
 class ModelUnavailable(RuntimeError):
     pass
@@ -18,10 +20,17 @@ class ModelResponseError(RuntimeError):
 def _settings():
     host = os.environ.get('ALPHA_OLLAMA_HOST', DEFAULT_HOST).rstrip('/')
     model = os.environ.get('ALPHA_OLLAMA_MODEL', DEFAULT_MODEL)
-    if not host.startswith(('http://127.0.0.1', 'http://localhost', 'http://[::1]')):
-        raise ValueError('For this local-only milestone, Ollama host must be localhost.')
-    if not model.strip():
-        raise ValueError('ALPHA_OLLAMA_MODEL cannot be empty.')
+    try:
+        parsed = urlsplit(host)
+        is_loopback = parsed.scheme == 'http' and parsed.hostname in {'127.0.0.1', 'localhost', '::1'}
+        valid_url = is_loopback and parsed.username is None and parsed.password is None and not parsed.query and not parsed.fragment and parsed.path in ('', '/')
+        _ = parsed.port  # Force validation of malformed port values.
+    except ValueError:
+        valid_url = False
+    if not valid_url:
+        raise ValueError('For this local-only milestone, Ollama host must be a plain localhost HTTP address.')
+    if not model.strip() or len(model) > 120:
+        raise ValueError('ALPHA_OLLAMA_MODEL must contain 1 to 120 characters.')
     return host, model
 
 def _post(path, payload, timeout=90):
@@ -29,7 +38,10 @@ def _post(path, payload, timeout=90):
     request = Request(host + path, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'}, method='POST')
     try:
         with urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode('utf-8'))
+            raw = response.read(MAX_MODEL_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_MODEL_RESPONSE_BYTES:
+            raise ModelResponseError('Ollama response exceeded the 512 KB safety limit.')
+        return json.loads(raw.decode('utf-8'))
     except (URLError, HTTPError, TimeoutError, OSError) as exc:
         raise ModelUnavailable('Local Ollama is unavailable. Start Ollama and confirm the model is installed.') from exc
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -50,6 +62,8 @@ def build_plan(owner_request, department=None):
     owner_request = owner_request.strip()
     if not owner_request:
         raise ValueError('Owner request is required.')
+    if len(owner_request) > 500:
+        raise ValueError('Owner request must be 500 characters or fewer.')
     _, model = _settings()
     department_roles = {
         'technology': 'Technology: inspect software architecture, bugs, tests, security and deployment readiness.',
