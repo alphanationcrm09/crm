@@ -31,3 +31,7 @@ Task data is written to `data/tasks.json` and `data/audit.jsonl` on the local ma
 ## Next integration milestone
 
 Add a model adapter behind a permission-checked interface, then add read-only CRM data contracts. Keep outbound messaging, payments, production database writes and regulated insurance actions disabled unless a separate reviewed authorization flow is implemented.
+
+## Supabase data integration review
+
+Read the schema, RLS, aggregate baseline, security findings, and proposed safe integration boundary in [DATA-INTEGRATION-REVIEW.md](./DATA-INTEGRATION-REVIEW.md). The two existing Supabase projects were inspected read-only. No live connector, database change, secret, or customer-level data access has been added.
