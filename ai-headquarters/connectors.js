@@ -1,5 +1,5 @@
 // Alpha Nation AI HQ browser connector.
-// Sessions and entered configuration remain in memory only; nothing is written to localStorage.
+// Sessions and entered configuration remain in memory only; nothing is persisted by this connector.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SOURCES = {
