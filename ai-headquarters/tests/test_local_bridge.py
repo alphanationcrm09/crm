@@ -60,7 +60,7 @@ class LocalBridgeTests(unittest.TestCase):
             "WindowsIdentity",
             "icacls.exe",
             "local_bridge.py",
-            "--token",
+            "ALPHA_HQ_BRIDGE_TOKEN",
         ):
             self.assertIn(required, launcher)
 
@@ -77,6 +77,8 @@ class LocalBridgeTests(unittest.TestCase):
             plan = model_client.build_plan("Prepare a compliance checklist.", department="compliance")
         self.assertEqual(plan["department"], "compliance")
         self.assertFalse(plan["execution_enabled"])
+
+        self.assertNotIn('--token $token', launcher)
 
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
