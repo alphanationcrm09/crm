@@ -84,6 +84,8 @@ class DataContractTests(unittest.TestCase):
         self.assertIn("customer_level_data_included !== false", source)
         self.assertNotIn("localStorage", source)
         self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
+        self.assertIn("sb_publishable_", source)
+        self.assertNotIn('anon-" + source', source)
 
     def test_website_connector_preserves_auth_and_minimal_select(self):
         source = (ROOT.parent / "supabase/functions/ai-hq-website-metrics/index.ts").read_text()
