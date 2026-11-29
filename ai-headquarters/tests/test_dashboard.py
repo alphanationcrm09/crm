@@ -64,9 +64,9 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('alt="Alpha Nation official logo"', self.html)
 
     def test_dashboard_uses_approved_brand_palette(self):
-        for token in ("--cream:#F5EFE6", "--ink:#251F24", "--orchid:#B96D9B", "--taupe:#D8C9BE"):
+        for token in ("--bg:#03070D", "--panel:#0A1725", "--blue:#087DFF", "--cyan:#45D5FF", "--text:#F4F8FC"):
             self.assertIn(token, self.html)
-        for retired_color in ("#567C68", "#A97932", "#B94D59"):
+        for retired_color in ("#F5EFE6", "#B96D9B", "#D8C9BE"):
             self.assertNotIn(retired_color, self.html)
 
     def test_no_external_runtime_dependencies(self):
