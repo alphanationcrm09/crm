@@ -14,6 +14,8 @@ The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo fil
 ## Current working capabilities
 
 - Responsive owner dashboard with eight department areas.
+- Local eight-role planning runtime: AI CEO plus seven specialist role profiles sharing one Ollama model.
+- Department-specific planning prompts and model-output validation; plans are never auto-executed.
 - Local browser task queue, keyword-based routing, status summary and clear-task control.
 - Separate CRM and Website Supabase sign-in panels.
 - CRM and Website aggregate-only Edge Function connectors.
@@ -33,9 +35,9 @@ An ACTIVE function status does not prove a successful browser sign-in or a corre
 
 ## AI agent runtime status
 
-The eight departments are currently dashboard modules and task-routing destinations, not eight running autonomous agents. The local Ollama adapter in `model_client.py` is planning-only and restricts its endpoint to localhost. It does not execute business actions. Ollama availability and the configured model must be checked on the machine that will host the local runtime.
+The eight departments have role-specific planning profiles in `agent_runtime.py`, sharing one local Ollama model. This is not eight independent autonomous agents and is not a cloud runtime. The runtime is planning-only, restricts Ollama to localhost, validates department output and never executes business actions. Ollama availability and the configured model must be checked on the machine that will host the runtime.
 
-Do not represent an agent as live until its runtime, model, credentials, department permissions, health check, audit events, timeouts, retry policy and approval gates have been implemented and tested.
+Run `python agent_runtime.py agents` to list roles, `python agent_runtime.py health` to check the model, and `python agent_runtime.py plan --agent marketing \"Review website SEO\"` to request a sample plan. Do not represent agents as live until the local model has been installed and tested on the owner's machine, the interface is connected to an authenticated local bridge, and health, audit, timeout, permission and approval controls have passed.
 
 ## Safety boundary
 
@@ -56,6 +58,9 @@ python orchestrator.py list
 python department_manager.py departments
 python department_manager.py report
 python model_client.py check
+python agent_runtime.py agents
+python agent_runtime.py health
+python agent_runtime.py plan --agent ceo "Prepare this week's company priorities"
 python -m unittest discover -s tests -v
 ```
 
