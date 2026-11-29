@@ -99,7 +99,7 @@ async function connect(source) {
   const anonKey = config.publishableKey;
   const email = $("email-" + source).value.trim();
   const password = $("password-" + source).value;
-  const totp = $("totp-" + source).value.trim();
+  const totp = $("totp-" + source)?.value.trim() || "";
 
   if (!url.startsWith("https://") || !anonKey || !email || !password) {
     setStatus(source, "Enter the authorized staff email and password.", "error");
