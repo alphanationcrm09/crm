@@ -12,10 +12,10 @@ const corsHeaders = (origin: string) => ({
 });
 
 const SOURCES = [
-  { metric: "policies", table: "policies", column: "approval_status" },
-  { metric: "draft_status", table: "policies", column: "first_draft_status" },
-  { metric: "commission_status", table: "policies", column: "commission_status" },
-  { metric: "retention_status", table: "policies", column: "retention_status" },
+  { metric: "policies", table: "policies", column: "approval_status", adminOnly: false },
+  { metric: "draft_status", table: "policies", column: "first_draft_status", adminOnly: false },
+  { metric: "commission_status", table: "policies", column: "commission_status", adminOnly: true },
+  { metric: "retention_status", table: "policies", column: "retention_status", adminOnly: true },
 ] as const;
 
 const json = (body: unknown, status: number, headers: Record<string, string>) =>
@@ -54,9 +54,15 @@ Deno.serve(async (req: Request) => {
   const { data: authData, error: authError } = await supabase.auth.getUser(tokenMatch[1]);
   if (authError || !authData.user) return json({ error: "Invalid or expired session." }, 401, headers);
 
+  // CRM policy RLS allows active users with policy-view permission to see their
+  // own/team policies. Financial status aggregates are narrower: owner/admin only.
+  const { data: adminData, error: adminError } = await supabase.rpc("is_admin_or_owner");
+  const isAdmin = !adminError && adminData === true;
+
   const metrics: Array<{ metric: string; category: string; total: number }> = [];
 
   for (const source of SOURCES) {
+    if (source.adminOnly && !isAdmin) continue;
     const counts = new Map<string, number>();
     let offset = 0;
     const pageSize = 500;
@@ -93,6 +99,7 @@ Deno.serve(async (req: Request) => {
     source: "crm",
     generated_at: new Date().toISOString(),
     metrics,
+    financial_metrics_restricted: !isAdmin,
     record_level_data_included: false,
     customer_level_data_included: false,
     automated_actions_executed: 0,
