@@ -2,14 +2,15 @@
 
 ## Brand palette
 
-The dashboard uses the approved Alpha Nation AI HQ palette:
+The dashboard follows the Alpha Nation website identity:
 
-- Cream `#F5EFE6` — main page background.
-- Ink `#251F24` — primary text and high-contrast controls.
-- Orchid Pink `#B96D9B` — primary actions, active elements and emphasis.
-- Muted Taupe `#D8C9BE` — borders, dividers and secondary status styling.
+- Near-black `#03070D` and deep navy `#071321` — page backgrounds.
+- Navy panels `#0A1725` and `#0D2031` — cards and navigation surfaces.
+- Electric blue `#087DFF` and bright blue `#21A7FF` — primary actions and active states.
+- Cyan `#45D5FF` — highlights and connection indicators.
+- White `#F4F8FC` — primary text; muted blue-grey for supporting text.
 
-Supporting surface shades are tints of Cream, Ink and Orchid Pink. The dashboard does not use a separate bright green, blue, or gold status palette.
+The official Alpha Nation logo is embedded in the dashboard and displayed on a dark blue logo plate.
 
 ## Deployment gate
 
@@ -62,13 +63,13 @@ Connector source paths are in the repository's `supabase/functions/` directory. 
 
 ## Current boundary
 
-No AI model is running, no Supabase connector is deployed, no live dashboard data is displayed, and no automated business action is enabled. Outbound messaging, payments, production database writes and regulated insurance actions remain disabled pending separate reviewed authorization.
+No AI model is running and no automated business action is enabled. CRM and Website aggregate-only data connections are available when the authorized user session and access checks succeed. Outbound messaging, payments, production database writes and regulated insurance actions remain disabled pending separate reviewed authorization.
 
 ## Browser connection layer
 
-The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It embeds each project's public `sb_publishable_` key (designed for browser use) and still requires an authorized user's own login. Sessions are memory-only (`persistSession: false`); passwords and MFA codes are cleared after sign-in and are not stored. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
+The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It embeds each project's public `sb_publishable_` key (designed for browser use) and still requires an authorized user's own login. Sessions persist only in the current browser tab using `sessionStorage`; passwords and MFA codes are cleared after sign-in and are not stored. Sessions are restored after a page refresh in the same tab. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
 
-The browser validates the connector response against the aggregate-only allowlist before rendering counts. The two projects remain separate. This layer is a client adapter only: it does not deploy the Edge Functions, configure CORS origins, or make the endpoints live. Both connectors remain unavailable until deployed and tested in staging with the final dashboard origin. Do not host this owner console publicly without adding an access-control boundary.
+The browser validates the connector response against the aggregate-only allowlist before rendering counts. The two projects remain separate. This layer is a client adapter only: it does not deploy the Edge Functions, configure CORS origins, or make the endpoints live. CRM and Website Edge Functions have been deployed and verified active in their respective Supabase projects. The dashboard is protected by Cloudflare Access; keep that access policy enabled. Verify the latest deployment and live browser behavior after each code change.
 
 ## Security hardening and deployment gate
 
