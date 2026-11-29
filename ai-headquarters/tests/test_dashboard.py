@@ -48,7 +48,7 @@ class DashboardTests(unittest.TestCase):
             self.assertIn('id="' + control + '"', self.html)
         self.assertIn("function setRuntimeState(isConnected, model='')", self.html)
         self.assertIn("data.agents.length!==8", self.html)
-        self.assertIn("agent: selectedAgent", self.html)
+        self.assertIn("agent:selectedAgent", self.html)
 
     def test_dashboard_includes_compliance_and_daily_report(self):
         self.assertIn('Compliance & QA', self.html)
