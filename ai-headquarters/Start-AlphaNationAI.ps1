@@ -58,16 +58,15 @@ if (-not (Test-Path -LiteralPath $tokenPath)) {
         throw "A secure local bridge token could not be generated."
     }
     Set-Content -LiteralPath $tokenPath -Value $token -NoNewline -Encoding ASCII
-    $identity = "$env:USERDOMAIN\$env:USERNAME"
-    & icacls.exe $tokenPath /inheritance:r /grant:r ($identity + ":(R,W)") "SYSTEM:(F)" | Out-Null
-    if ($LASTEXITCODE -ne 0) {
-        Remove-Item -LiteralPath $tokenPath -Force
-        throw "Could not restrict access to the private token file."
-    }
 } else {
     $token = (Get-Content -LiteralPath $tokenPath -Raw).Trim()
 }
 if ($token.Length -lt 32) { throw "The saved local token is invalid. Delete the token file and retry." }
+$identity = "$env:USERDOMAIN\$env:USERNAME"
+& icacls.exe $tokenPath /inheritance:r /grant:r ($identity + ":(R,W)") "SYSTEM:(F)" | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not restrict access to the private token file."
+}
 
 Write-Host ""
 Write-Host "Alpha Nation local AI bridge is ready to start." -ForegroundColor Green
