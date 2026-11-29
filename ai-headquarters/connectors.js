@@ -95,7 +95,7 @@ function renderMetrics(source, payload) {
 
 async function connect(source) {
   const config = SOURCES[source];
-  const url = $("url-" + source).value.trim().replace(/\/$/, "");
+  const url = config.url;
   const anonKey = config.publishableKey;
   const email = $("email-" + source).value.trim();
   const password = $("password-" + source).value;
