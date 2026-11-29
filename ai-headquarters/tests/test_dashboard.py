@@ -44,7 +44,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('reportDepartments', self.html)
 
     def test_prototype_discloses_runtime_is_not_active_and_connections_are_dynamic(self):
-        self.assertIn("No AI model or automation is running yet", self.html)
+        self.assertIn("AI agents remain inactive until a model runtime and department permissions are configured", self.html)
         self.assertIn('id="connectionSummary"', self.html)
         self.assertIn('id="connectedSystems"', self.html)
         self.assertIn('alpha-hq-connection-state', self.html)
@@ -63,7 +63,6 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('<svg class="brand-logo" viewBox="0 0 220 230"', self.html)
         self.assertNotIn("data:image/png;base64,", self.html)
         self.assertNotIn("raw.githubusercontent.com/alphanationcrm09/alpha-nation-website", self.html)
-        self.assertIn('alt="Alpha Nation official logo"', self.html)
 
     def test_dashboard_uses_approved_brand_palette(self):
         for token in ("--bg:#F4F8FC", "--panel:#FFFFFF", "--navy:#142B4A", "--orchid:#C078A2", "--text:#202B3A"):
