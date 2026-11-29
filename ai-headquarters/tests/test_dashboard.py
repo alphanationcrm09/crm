@@ -51,6 +51,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("localStorage", self.html)
         self.assertIn("Local demo task", self.html)
 
+    def test_dashboard_uses_approved_brand_palette(self):
+        for token in ("--cream:#F5EFE6", "--ink:#251F24", "--orchid:#B96D9B", "--taupe:#D8C9BE"):
+            self.assertIn(token, self.html)
+        for retired_color in ("#567C68", "#A97932", "#B94D59"):
+            self.assertNotIn(retired_color, self.html)
+
     def test_no_external_runtime_dependencies(self):
         self.assertEqual(self.parser.external_assets, [])
 
