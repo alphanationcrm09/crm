@@ -6,12 +6,14 @@ const SOURCES = {
   crm: {
     label: "CRM",
     url: "https://yzhtisfmlowkcvavgsxd.supabase.co",
+    publishableKey: "sb_publishable_GIhI_6sDVvzggGR1nVvEBg_psCt4iQu",
     functionName: "ai-hq-crm-metrics",
     metrics: new Set(["policies", "draft_status", "commission_status", "retention_status"]),
   },
   website: {
     label: "Website",
     url: "https://fyndiedplgyiowqvkfsk.supabase.co",
+    publishableKey: "sb_publishable_TK2l53Bvk9PHiJ1qcFnN5A_S6UesLH4",
     functionName: "ai-hq-website-metrics",
     metrics: new Set(["inquiries", "appointments", "agents"]),
   },
@@ -94,7 +96,7 @@ function renderMetrics(source, payload) {
 async function connect(source) {
   const config = SOURCES[source];
   const url = $("url-" + source).value.trim().replace(/\/$/, "");
-  const anonKey = $("anon-" + source).value.trim();
+  const anonKey = config.publishableKey;
   const email = $("email-" + source).value.trim();
   const password = $("password-" + source).value;
   const totp = $("totp-" + source).value.trim();
