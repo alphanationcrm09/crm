@@ -34,7 +34,7 @@ class DashboardTests(unittest.TestCase):
         self.assertTrue({"taskForm", "taskInput", "taskList", "taskCount", "clearTasks"}.issubset(self.parser.ids))
 
     def test_all_departments_are_present(self):
-        for name in ("AI CEO", "Marketing & Growth", "Sales & Acquisition", "Operations", "Finance", "Technology & Customer Care"):
+        for name in ("AI CEO", "Marketing & Growth", "Sales & Acquisition", "Operations", "Finance", "Technology", "Customer Care", "Compliance & QA"):
             self.assertIn(name, self.html)
 
     def test_dashboard_includes_compliance_and_daily_report(self):
