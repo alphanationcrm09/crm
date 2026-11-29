@@ -52,7 +52,8 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("Local demo task", self.html)
 
     def test_dashboard_uses_official_alpha_nation_website_logo(self):
-        self.assertIn("alpha-nation-website/main/public/alpha-nation-logo.png", self.html)
+        self.assertIn("data:image/png;base64,", self.html)
+        self.assertNotIn("raw.githubusercontent.com/alphanationcrm09/alpha-nation-website", self.html)
         self.assertIn('alt="Alpha Nation official logo"', self.html)
 
     def test_dashboard_uses_approved_brand_palette(self):
