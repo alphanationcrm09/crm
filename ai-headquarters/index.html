@@ -71,6 +71,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 .integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .connection-card{border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0;background:#FAFBFD}
 .connection-card h3{font-size:12px;margin:0 0 12px;color:var(--navy)}
+.connection-card.is-connected label,.connection-card.is-connected input,.connection-card.is-connected button[id^="connect-"]{display:none}
 .connection-card label{display:block;color:var(--soft);font-size:10px;margin:9px 0 4px}
 .connection-card input{display:block;width:100%;min-width:0;background:#FFFFFF;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -203,6 +204,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  function updateConnectionSummary(event){
   const connected=event?.detail?.connected||{};
   const count=Object.keys(names).filter(key=>connected[key]).length;
+  for(const key of Object.keys(names)){const card=document.getElementById("connect-"+key)?.closest(".connection-card");if(card)card.classList.toggle("is-connected",Boolean(connected[key]));}
   const summary=document.getElementById("connectionSummary");
   const notice=document.getElementById("integrationNotice");
   const systems=document.getElementById("connectedSystems");
