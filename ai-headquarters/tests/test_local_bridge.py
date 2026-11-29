@@ -79,6 +79,22 @@ class LocalBridgeTests(unittest.TestCase):
         self.assertEqual(plan["department"], "compliance")
         self.assertFalse(plan["execution_enabled"])
 
+    def test_incomplete_local_plan_is_retried_once(self):
+        incomplete = {"message": {"content": json.dumps({"department": "finance", "steps": ["Review payout records."], "approvals": []})}}
+        complete_plan = {
+            "title": "Finance review checklist",
+            "summary": "A short internal finance checklist.",
+            "department": "finance",
+            "steps": ["Review payout records."],
+            "approvals": [],
+        }
+        complete = {"message": {"content": json.dumps(complete_plan)}}
+        with patch.object(model_client, "_post", side_effect=[incomplete, complete]) as mocked:
+            plan = model_client.build_plan("Prepare a finance checklist.", department="finance")
+        self.assertEqual(mocked.call_count, 2)
+        self.assertEqual(plan["department"], "finance")
+        self.assertEqual(plan["title"], "Finance review checklist")
+
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
         agents = list_agents()
