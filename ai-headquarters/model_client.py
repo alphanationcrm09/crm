@@ -58,6 +58,33 @@ def check_model():
     installed = [item.get('name', '') for item in data.get('models', [])]
     return {'host': host, 'configured_model': model, 'installed': installed, 'model_available': model in installed}
 
+def _parse_plan_result(result, department, model):
+    try:
+        plan = json.loads(result['message']['content'])
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise ModelResponseError('The model did not return valid JSON.') from exc
+    allowed = {'technology', 'marketing', 'acquisition', 'operations', 'finance', 'customer_care', 'compliance'}
+    if not isinstance(plan, dict):
+        raise ModelResponseError('The model plan must be a JSON object.')
+    if department is not None:
+        # The selected, server-validated role is authoritative. Small local models
+        # sometimes mislabel the department even when they follow its instructions.
+        plan['department'] = department
+    elif plan.get('department') not in allowed:
+        raise ModelResponseError('The AI CEO plan failed department validation.')
+    if not isinstance(plan.get('title'), str) or not plan['title'].strip():
+        raise ModelResponseError('The model plan is missing a title.')
+    if not isinstance(plan.get('summary'), str) or not plan['summary'].strip():
+        raise ModelResponseError('The model plan is missing a summary.')
+    if not isinstance(plan.get('steps'), list) or not 1 <= len(plan['steps']) <= 6 or not all(isinstance(x, str) and x.strip() for x in plan['steps']):
+        raise ModelResponseError('The model plan has invalid steps.')
+    if not isinstance(plan.get('approvals'), list) or not all(isinstance(x, str) for x in plan['approvals']):
+        raise ModelResponseError('The model plan has invalid approvals.')
+    plan['execution_enabled'] = False
+    plan['model'] = model
+    plan['source'] = 'local_ollama'
+    return plan
+
 def build_plan(owner_request, department=None):
     owner_request = owner_request.strip()
     if not owner_request:
@@ -83,41 +110,33 @@ def build_plan(owner_request, department=None):
         'Never claim an action was completed. Never provide or initiate phone calls, SMS, email, payments, policy binding, customer-data changes, or production deployments. '
         'Identify human approvals and compliance checks. Return only valid JSON with keys title, summary, department, steps, approvals. '
         'department must be one of technology, marketing, acquisition, operations, finance, customer_care, compliance. '
-        'steps must be an array of 1-6 short strings. approvals must be an array of strings.'
+        'title and summary are required non-empty strings. steps must be an array of 1-6 short strings. approvals must be an array of strings.'
     )
-    result = _post('/api/chat', {
-        'model': model,
-        'stream': False,
-        'format': 'json',
-        'messages': [
-            {'role': 'system', 'content': system},
-            {'role': 'user', 'content': 'Prepare a plan for this request. Do not execute it. Request: ' + owner_request},
-        ],
-        'options': {'temperature': 0.2},
-    })
-    try:
-        plan = json.loads(result['message']['content'])
-    except (KeyError, TypeError, json.JSONDecodeError) as exc:
-        raise ModelResponseError('The model did not return valid JSON.') from exc
-    allowed = {'technology', 'marketing', 'acquisition', 'operations', 'finance', 'customer_care', 'compliance'}
-    if not isinstance(plan, dict):
-        raise ModelResponseError('The model plan must be a JSON object.')
-    if department is not None:
-        # The selected, server-validated role is authoritative. Small local models
-        # sometimes mislabel the department even when they follow its instructions.
-        plan['department'] = department
-    elif plan.get('department') not in allowed:
-        raise ModelResponseError('The AI CEO plan failed department validation.')
-    if not isinstance(plan.get('title'), str) or not isinstance(plan.get('summary'), str):
-        raise ModelResponseError('The model plan is missing a title or summary.')
-    if not isinstance(plan.get('steps'), list) or not 1 <= len(plan['steps']) <= 6 or not all(isinstance(x, str) for x in plan['steps']):
-        raise ModelResponseError('The model plan has invalid steps.')
-    if not isinstance(plan.get('approvals'), list) or not all(isinstance(x, str) for x in plan['approvals']):
-        raise ModelResponseError('The model plan has invalid approvals.')
-    plan['execution_enabled'] = False
-    plan['model'] = model
-    plan['source'] = 'local_ollama'
-    return plan
+    user_prompt = 'Prepare a plan for this request. Do not execute it. Request: ' + owner_request
+    last_error = None
+    for attempt in range(2):
+        retry_note = ''
+        if attempt:
+            retry_note = (
+                ' IMPORTANT: Your previous response was incomplete or invalid. '
+                'Return a complete JSON object now. Do not omit title, summary, department, steps, or approvals. '
+                'Use exactly 1-6 steps and an approvals array, even when it is empty.'
+            )
+        result = _post('/api/chat', {
+            'model': model,
+            'stream': False,
+            'format': 'json',
+            'messages': [
+                {'role': 'system', 'content': system + retry_note},
+                {'role': 'user', 'content': user_prompt},
+            ],
+            'options': {'temperature': 0.1},
+        })
+        try:
+            return _parse_plan_result(result, department, model)
+        except ModelResponseError as exc:
+            last_error = exc
+    raise ModelResponseError('The local model returned an incomplete or invalid plan after one repair attempt.') from last_error
 
 if __name__ == '__main__':
     import argparse
