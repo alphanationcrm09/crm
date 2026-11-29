@@ -43,9 +43,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('reportTotal', self.html)
         self.assertIn('reportDepartments', self.html)
 
-    def test_prototype_discloses_no_live_connections(self):
-        self.assertIn("No CRM, Supabase, email, phone, customer or payment data is connected", self.html)
+    def test_prototype_discloses_runtime_is_not_active_and_connections_are_dynamic(self):
         self.assertIn("No AI model or automation is running yet", self.html)
+        self.assertIn('id="connectionSummary"', self.html)
+        self.assertIn('id="connectedSystems"', self.html)
+        self.assertIn('alpha-hq-connection-state', self.html)
+        self.assertNotIn("Not connected to live systems", self.html)
 
     def test_tasks_are_local_only(self):
         self.assertIn("localStorage", self.html)
