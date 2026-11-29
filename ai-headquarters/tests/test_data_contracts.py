@@ -90,6 +90,8 @@ class DataContractTests(unittest.TestCase):
         self.assertNotIn("localStorage", source)
         self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
         self.assertIn("sb_publishable_", source)
+        self.assertLess(source.index("renderMetrics(source, payload);"), source.index("sessions.set(source, client);"))
+        self.assertIn("if (!node) return;", source)
         self.assertNotIn('anon-" + source', source)
 
     def test_website_connector_preserves_auth_and_minimal_select(self):
