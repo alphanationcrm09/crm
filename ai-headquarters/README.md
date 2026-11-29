@@ -48,6 +48,10 @@ Run `python agent_runtime.py agents` to list roles, `python agent_runtime.py hea
 - Keep Cloudflare Access enabled.
 - Do not merge the draft development PR until the new Worker deployment and live browser checks are confirmed.
 
+## Local AI dashboard bridge
+
+The dashboard can call the local planning runtime through `local_bridge.py`. The bridge binds only to `127.0.0.1:8765`, requires a 32+ character bearer token, accepts requests only from the exact private dashboard origin, and exposes only model health, role listing, and planning. It has no business-system write credentials. Setup instructions are in `LOCAL-AI-BRIDGE.md`. Do not expose this port through router forwarding or a public tunnel.
+
 ## Local task planner
 
 From this directory:
