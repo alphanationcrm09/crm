@@ -1,5 +1,6 @@
 import importlib.util
 import inspect
+import json
 import os
 import unittest
 from pathlib import Path
@@ -62,6 +63,20 @@ class LocalBridgeTests(unittest.TestCase):
             "--token",
         ):
             self.assertIn(required, launcher)
+
+    def test_selected_department_is_authoritative_over_model_label(self):
+        content = {
+            "title": "Compliance checklist",
+            "summary": "A short internal compliance review checklist.",
+            "department": "operations",
+            "steps": ["Review approved disclosures."],
+            "approvals": ["Owner review"],
+        }
+        fake_response = {"message": {"content": json.dumps(content)}}
+        with patch.object(model_client, "_post", return_value=fake_response):
+            plan = model_client.build_plan("Prepare a compliance checklist.", department="compliance")
+        self.assertEqual(plan["department"], "compliance")
+        self.assertFalse(plan["execution_enabled"])
 
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
