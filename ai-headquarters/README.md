@@ -13,9 +13,9 @@ The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo fil
 
 ## Current working capabilities
 
-- Responsive owner dashboard with eight department areas.
+- Responsive owner dashboard with eight department areas and a task selector for the AI CEO or any of the seven specialist planning roles.
 - Local eight-role planning runtime: AI CEO plus seven specialist role profiles sharing one Ollama model.
-- Department-specific planning prompts and model-output validation; plans are never auto-executed.
+- Department-specific planning prompts and model-output validation; all eight roles are selectable in the dashboard and plans are never auto-executed.
 - Local browser task queue, keyword-based routing, status summary and clear-task control.
 - Separate CRM and Website Supabase sign-in panels.
 - CRM and Website aggregate-only Edge Function connectors.
@@ -36,6 +36,8 @@ An ACTIVE function status does not prove a successful browser sign-in or a corre
 ## AI agent runtime status
 
 The eight departments have role-specific planning profiles in `agent_runtime.py`, sharing one local Ollama model. This is not eight independent autonomous agents and is not a cloud runtime. The runtime is planning-only, restricts Ollama to localhost, validates department output and never executes business actions. Ollama availability and the configured model must be checked on the machine that will host the runtime.
+
+Windows setup: run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-AlphaNationAI.ps1` from this folder to verify prerequisites, create a private local token and start the bridge. The launcher opens the token file in Notepad for entry into the dashboard.
 
 Run `python agent_runtime.py agents` to list roles, `python agent_runtime.py health` to check the model, and `python agent_runtime.py plan --agent marketing \"Review website SEO\"` to request a sample plan. Do not represent agents as live until the local model has been installed and tested on the owner's machine, the interface is connected to an authenticated local bridge, and health, audit, timeout, permission and approval controls have passed.
 
