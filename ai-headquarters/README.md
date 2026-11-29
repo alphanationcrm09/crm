@@ -54,3 +54,11 @@ No AI model is running, no Supabase connector is deployed, no live dashboard dat
 The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It uses each project's public anon/publishable key and an authorized user's own login. Sessions are memory-only (`persistSession: false`); passwords and MFA codes are cleared after sign-in and are not stored. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
 
 The browser validates the connector response against the aggregate-only allowlist before rendering counts. The two projects remain separate. This layer is a client adapter only: it does not deploy the Edge Functions, configure CORS origins, or make the endpoints live. Both connectors remain unavailable until deployed and tested in staging with the final dashboard origin. Do not host this owner console publicly without adding an access-control boundary.
+
+## Security hardening and deployment gate
+
+A source-level review confirmed the CRM policy SELECT RLS condition is permission-gated and team-scoped. The CRM metrics connector now applies an additional owner/admin check before returning commission or retention aggregates; failure to verify admin status omits those metrics. Website metrics continue to rely on the website project's existing AAL2 + active staff-role RLS. Both connectors use caller JWTs and no service-role key.
+
+A Deno CI workflow now type-checks both Edge Function entrypoints. The Python workflow covers dashboard structure and data-contract checks. Neither CI workflow proves live Supabase behavior.
+
+**Deployment remains intentionally blocked** until the actual AI HQ hosting origin is known and can be configured as the exact `AI_HQ_ALLOWED_ORIGIN` secret in each Supabase project. The available Supabase integration can deploy functions but does not expose a secret-setting operation. Do not deploy with a wildcard or guessed origin. The CRM and website connector endpoints are not deployed; production databases and existing Edge Functions have not been changed by this AI HQ work.
