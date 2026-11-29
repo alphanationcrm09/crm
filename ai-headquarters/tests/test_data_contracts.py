@@ -67,6 +67,24 @@ class DataContractTests(unittest.TestCase):
         self.assertFalse(result["customer_level_data_included"])
         self.assertEqual(result["automated_actions_executed"], 0)
 
+
+    def test_dashboard_has_separate_in_memory_connection_controls(self):
+        html = (ROOT / "index.html").read_text()
+        self.assertIn('id="connect-crm"', html)
+        self.assertIn('id="connect-website"', html)
+        self.assertIn('type="module" src="./connectors.js"', html)
+        self.assertIn("Passwords, keys and sessions are kept in page memory", html)
+
+    def test_browser_connector_uses_only_approved_aggregate_metrics(self):
+        source = (ROOT / "connectors.js").read_text()
+        self.assertIn("persistSession: false", source)
+        self.assertIn("signInWithPassword", source)
+        self.assertIn("challengeAndVerify", source)
+        self.assertIn("functions.invoke", source)
+        self.assertIn("customer_level_data_included !== false", source)
+        self.assertNotIn("localStorage", source)
+        self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
+
     def test_website_connector_preserves_auth_and_minimal_select(self):
         source = (ROOT.parent / "supabase/functions/ai-hq-website-metrics/index.ts").read_text()
         self.assertIn("supabase.auth.getUser", source)
