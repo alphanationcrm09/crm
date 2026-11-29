@@ -62,3 +62,7 @@ ALPHA_OLLAMA_MODEL=qwen2.5:3b
 - Do not paste customer personal information, credentials, policy records or payment data into model prompts.
 - Keep outbound communication, payments, policy decisions, CRM writes and production deployments under separate human approval.
 - Running Ollama requires a compatible computer and electricity. The model is unavailable while that computer is off.
+
+## Dashboard connection
+
+For the authenticated browser-to-laptop bridge, follow `LOCAL-AI-BRIDGE.md`. Do not expose Ollama port 11434 or the bridge port to the public internet.
