@@ -67,6 +67,24 @@ class DataContractTests(unittest.TestCase):
         self.assertFalse(result["customer_level_data_included"])
         self.assertEqual(result["automated_actions_executed"], 0)
 
+    def test_website_connector_preserves_auth_and_minimal_select(self):
+        source = (ROOT.parent / "supabase/functions/ai-hq-website-metrics/index.ts").read_text()
+        self.assertIn("supabase.auth.getUser", source)
+        self.assertIn('from(source.table)\n        .select("id,created_at,status")', source)
+        self.assertIn("AI_HQ_ALLOWED_ORIGIN", source)
+        self.assertIn("Authorization: authorization", source)
+        self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
+        self.assertNotIn('.select("*")', source)
+        self.assertIn("automated_actions_executed: 0", source)
+
+    def test_crm_connector_uses_user_jwt_and_no_elevated_key(self):
+        source = (ROOT.parent / "supabase/functions/ai-hq-crm-metrics/index.ts").read_text()
+        self.assertIn("supabase.auth.getUser", source)
+        self.assertIn("Authorization: authorization", source)
+        self.assertIn("AI_HQ_ALLOWED_ORIGIN", source)
+        self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
+        self.assertNotIn('.select("*")', source)
+
 
 if __name__ == "__main__":
     unittest.main()
