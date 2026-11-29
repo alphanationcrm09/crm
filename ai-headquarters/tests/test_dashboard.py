@@ -51,13 +51,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("agent:selectedAgent", self.html)
 
     def test_ai_request_is_captured_before_input_is_cleared(self):
-        handler = self.html.indexOf("const request=document.getElementById('taskInput').value.trim()")
-        clear = self.html.indexOf("document.getElementById('taskInput').value='';", handler)
-        self.assertGreaterEqual(handler, 0)
-        self.assertGreater(clear, handler)
         queue_handler = self.html.index("tasks.unshift({text,department:selectedRole")
-        queue_clear = self.html.find("$('taskInput').value='';", queue_handler)
-        self.assertEqual(queue_clear, -1)
+        ai_handler = self.html.index("const request=document.getElementById('taskInput').value.trim()", queue_handler)
+        clear = self.html.index("document.getElementById('taskInput').value='';", ai_handler)
+        self.assertLess(queue_handler, ai_handler)
+        self.assertLess(ai_handler, clear)
+        self.assertNotIn("$('taskInput').value='';", self.html[queue_handler:ai_handler])
 
     def test_all_department_cards_reflect_runtime_readiness(self):
         for role in ("ceo", "marketing", "acquisition", "operations", "finance", "technology", "customer_care", "compliance"):
