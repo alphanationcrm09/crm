@@ -59,14 +59,16 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('Your Alpha Nation headquarters is ready.', self.html)
 
     def test_dashboard_uses_official_alpha_nation_website_logo(self):
-        self.assertIn("data:image/png;base64,", self.html)
+        self.assertIn('aria-label="Alpha Nation wolf emblem"', self.html)
+        self.assertIn('<svg class="brand-logo" viewBox="0 0 220 230"', self.html)
+        self.assertNotIn("data:image/png;base64,", self.html)
         self.assertNotIn("raw.githubusercontent.com/alphanationcrm09/alpha-nation-website", self.html)
         self.assertIn('alt="Alpha Nation official logo"', self.html)
 
     def test_dashboard_uses_approved_brand_palette(self):
-        for token in ("--bg:#03070D", "--panel:#0A1725", "--blue:#087DFF", "--cyan:#45D5FF", "--text:#F4F8FC"):
+        for token in ("--bg:#F4F8FC", "--panel:#FFFFFF", "--navy:#142B4A", "--orchid:#C078A2", "--text:#202B3A"):
             self.assertIn(token, self.html)
-        for retired_color in ("#F5EFE6", "#B96D9B", "#D8C9BE"):
+        for retired_color in ("#03070D", "#087DFF", "#45D5FF"):
             self.assertNotIn(retired_color, self.html)
 
     def test_no_external_runtime_dependencies(self):
