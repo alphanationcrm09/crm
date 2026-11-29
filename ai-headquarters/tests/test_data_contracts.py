@@ -82,6 +82,7 @@ class DataContractTests(unittest.TestCase):
         self.assertIn("challengeAndVerify", source)
         self.assertIn("functions.invoke", source)
         self.assertIn("customer_level_data_included !== false", source)
+        self.assertIn("const url = config.url;", source)
         self.assertNotIn("localStorage", source)
         self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", source)
         self.assertIn("sb_publishable_", source)
