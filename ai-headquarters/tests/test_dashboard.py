@@ -37,6 +37,12 @@ class DashboardTests(unittest.TestCase):
         for name in ("AI CEO", "Marketing & Growth", "Sales & Acquisition", "Operations", "Finance", "Technology & Customer Care"):
             self.assertIn(name, self.html)
 
+    def test_dashboard_includes_compliance_and_daily_report(self):
+        self.assertIn('Compliance & QA', self.html)
+        self.assertIn('Daily operations report', self.html)
+        self.assertIn('reportTotal', self.html)
+        self.assertIn('reportDepartments', self.html)
+
     def test_prototype_discloses_no_live_connections(self):
         self.assertIn("No CRM, Supabase, email, phone, customer or payment data is connected", self.html)
         self.assertIn("No AI model or automation is running yet", self.html)
