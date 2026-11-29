@@ -63,6 +63,7 @@ class LocalBridgeTests(unittest.TestCase):
             "ALPHA_HQ_BRIDGE_TOKEN",
         ):
             self.assertIn(required, launcher)
+        self.assertNotIn('--token $token', launcher)
 
     def test_selected_department_is_authoritative_over_model_label(self):
         content = {
@@ -77,8 +78,6 @@ class LocalBridgeTests(unittest.TestCase):
             plan = model_client.build_plan("Prepare a compliance checklist.", department="compliance")
         self.assertEqual(plan["department"], "compliance")
         self.assertFalse(plan["execution_enabled"])
-
-        self.assertNotIn('--token $token', launcher)
 
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
