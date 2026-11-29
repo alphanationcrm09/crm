@@ -14,9 +14,9 @@ Status: source committed to the AI HQ feature branch only. It is NOT deployed an
 - Returns no policy IDs, names, contact details, dates of birth, addresses, health details, SSNs, banking data, or other customer-level fields.
 - Performs no writes and triggers no business actions.
 
-## Why the website is not included yet
+## Separate website connector
 
-The website's staff policy requires an MFA-authenticated JWT with `aal2` and an active row in `public.staff_roles`. A separate website-project connector must preserve that policy and use only the website's own project credentials. It should be implemented and tested separately rather than combining two projects or weakening either project's RLS.
+The website connector is implemented separately at `supabase/functions/ai-hq-website-metrics/index.ts` and must be deployed only to the website Supabase project. It preserves the website's existing MFA (`aal2`) and active staff-role RLS boundary. The two projects must never share keys or service-role credentials.
 
 ## Required configuration before deployment
 
