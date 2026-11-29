@@ -55,9 +55,21 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return json({ error: "Invalid or expired session." }, 401, headers);
 
   // CRM policy RLS allows active users with policy-view permission to see their
-  // own/team policies. Financial status aggregates are narrower: owner/admin only.
+  // own/team policies. Financial status aggregates require both owner/admin role
+  // and an AAL2 session. getUser above validates this exact JWT before claims are read.
+  const tokenPayload = tokenMatch[1].split(".")[1] ?? "";
+  let hasAal2 = false;
+  try {
+    const base64 = tokenPayload.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+    const claims = JSON.parse(decoded);
+    hasAal2 = claims.aal === "aal2";
+  } catch {
+    hasAal2 = false;
+  }
+
   const { data: adminData, error: adminError } = await supabase.rpc("is_admin_or_owner");
-  const isAdmin = !adminError && adminData === true;
+  const isAdmin = !adminError && adminData === true && hasAal2;
 
   const metrics: Array<{ metric: string; category: string; total: number }> = [];
 
