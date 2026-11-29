@@ -37,6 +37,19 @@ class DashboardTests(unittest.TestCase):
         for name in ("AI CEO", "Marketing & Growth", "Sales & Acquisition", "Operations", "Finance", "Technology", "Customer Care", "Compliance & QA"):
             self.assertIn(name, self.html)
 
+
+    def test_department_role_selector_covers_all_eight_roles(self):
+        self.assertIn('id="agentSelect"', self.html)
+        for role in ("ceo", "marketing", "acquisition", "operations", "finance", "technology", "customer_care", "compliance"):
+            self.assertIn('value="' + role + '"', self.html)
+
+    def test_local_runtime_updates_dashboard_status(self):
+        for control in ("aiRoleCount", "aiRoleNote", "aiModelStatus", "aiModelDetail", "connectLocalAi", "disconnectLocalAi"):
+            self.assertIn('id="' + control + '"', self.html)
+        self.assertIn("function setRuntimeState(isConnected, model='')", self.html)
+        self.assertIn("data.agents.length!==8", self.html)
+        self.assertIn("agent: selectedAgent", self.html)
+
     def test_dashboard_includes_compliance_and_daily_report(self):
         self.assertIn('Compliance & QA', self.html)
         self.assertIn('Daily operations report', self.html)
@@ -44,7 +57,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('reportDepartments', self.html)
 
     def test_prototype_discloses_runtime_is_not_active_and_connections_are_dynamic(self):
-        self.assertIn("AI agents remain inactive until a model runtime and department permissions are configured", self.html)
+        self.assertIn("These read-only integrations are separate from the local AI runtime.", self.html)
         self.assertIn('id="connectionSummary"', self.html)
         self.assertIn('id="connectedSystems"', self.html)
         self.assertIn('alpha-hq-connection-state', self.html)
