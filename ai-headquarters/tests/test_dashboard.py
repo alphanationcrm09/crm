@@ -60,7 +60,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_dashboard_uses_official_alpha_nation_website_logo(self):
         self.assertIn('aria-label="Alpha Nation wolf emblem"', self.html)
-        self.assertIn('<svg class="brand-logo" viewBox="0 0 220 230"', self.html)
+        self.assertIn('<svg class="brand-logo" viewBox="0 0 220 240"', self.html)
         self.assertNotIn("data:image/png;base64,", self.html)
         self.assertNotIn("raw.githubusercontent.com/alphanationcrm09/alpha-nation-website", self.html)
 
