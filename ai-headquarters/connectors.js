@@ -50,6 +50,12 @@ function validatePayload(source, payload) {
 function renderMetrics(source, payload) {
   const target = $("metrics-" + source);
   target.replaceChildren();
+  if (source === "crm" && payload.financial_metrics_restricted === true) {
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = "Commission and retention totals are restricted to CRM owners and admins.";
+    target.append(note);
+  }
   if (!payload.metrics.length) {
     const empty = document.createElement("p");
     empty.className = "muted";
