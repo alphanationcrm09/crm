@@ -51,6 +51,10 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("localStorage", self.html)
         self.assertIn("Local demo task", self.html)
 
+    def test_dashboard_uses_official_alpha_nation_website_logo(self):
+        self.assertIn("alpha-nation-website/main/public/alpha-nation-logo.png", self.html)
+        self.assertIn('alt="Alpha Nation official logo"', self.html)
+
     def test_dashboard_uses_approved_brand_palette(self):
         for token in ("--cream:#F5EFE6", "--ink:#251F24", "--orchid:#B96D9B", "--taupe:#D8C9BE"):
             self.assertIn(token, self.html)
