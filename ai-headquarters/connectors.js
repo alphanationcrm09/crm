@@ -29,6 +29,7 @@ function publishConnectionState() {
 
 function setStatus(source, message, kind = "muted") {
   const node = $("status-" + source);
+  if (!node) return;
   node.textContent = message;
   node.dataset.kind = kind;
 }
@@ -138,8 +139,6 @@ async function connect(source) {
       }
     }
 
-    sessions.set(source, client);
-    publishConnectionState();
     $("password-" + source).value = "";
     const totpInput = $("totp-" + source);
     if (totpInput) totpInput.value = "";
@@ -151,6 +150,8 @@ async function connect(source) {
     if (invokeError) throw new Error(invokeError.message || "Metrics endpoint unavailable.");
     const payload = validatePayload(source, response);
     renderMetrics(source, payload);
+    sessions.set(source, client);
+    publishConnectionState();
     setStatus(source, "Connected · aggregate metrics only", "ok");
   } catch (error) {
     sessions.delete(source);
@@ -191,12 +192,12 @@ async function restoreSession(source) {
         return;
       }
     }
-    sessions.set(source, client);
-    publishConnectionState();
     setStatus(source, "Restored session. Refreshing approved metrics…", "ok");
     const { data: response, error: invokeError } = await client.functions.invoke(config.functionName, { method: "GET" });
     if (invokeError) throw new Error(invokeError.message || "Metrics endpoint unavailable.");
     renderMetrics(source, validatePayload(source, response));
+    sessions.set(source, client);
+    publishConnectionState();
     setStatus(source, "Connected · aggregate metrics only", "ok");
   } catch (error) {
     sessions.delete(source);
