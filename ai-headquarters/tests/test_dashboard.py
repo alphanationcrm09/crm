@@ -1,0 +1,55 @@
+import pathlib
+import unittest
+from html.parser import HTMLParser
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DASHBOARD = ROOT / "index.html"
+
+class DashboardParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.scripts = 0
+        self.external_assets = []
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "script":
+            self.scripts += 1
+        for key in ("src", "href"):
+            value = attrs.get(key, "")
+            if value.startswith(("http://", "https://", "//")):
+                self.external_assets.append(value)
+
+class DashboardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = DASHBOARD.read_text(encoding="utf-8")
+        cls.parser = DashboardParser()
+        cls.parser.feed(cls.html)
+
+    def test_dashboard_has_required_controls(self):
+        self.assertIn("Alpha Nation AI Headquarters", self.html)
+        self.assertTrue({"taskForm", "taskInput", "taskList", "taskCount", "clearTasks"}.issubset(self.parser.ids))
+
+    def test_all_departments_are_present(self):
+        for name in ("AI CEO", "Marketing & Growth", "Sales & Acquisition", "Operations", "Finance", "Technology & Customer Care"):
+            self.assertIn(name, self.html)
+
+    def test_prototype_discloses_no_live_connections(self):
+        self.assertIn("No CRM, Supabase, email, phone, customer or payment data is connected", self.html)
+        self.assertIn("No AI model or automation is running yet", self.html)
+
+    def test_tasks_are_local_only(self):
+        self.assertIn("localStorage", self.html)
+        self.assertIn("Local demo task", self.html)
+
+    def test_no_external_runtime_dependencies(self):
+        self.assertEqual(self.parser.external_assets, [])
+
+    def test_embedded_script_exists(self):
+        self.assertGreaterEqual(self.parser.scripts, 1)
+
+if __name__ == "__main__":
+    unittest.main()
