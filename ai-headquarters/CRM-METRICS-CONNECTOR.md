@@ -10,7 +10,7 @@ Status: source committed to the AI HQ feature branch only. It is NOT deployed an
 - Reads only approved status columns from `public.policies`.
 - Lets the existing `policies_permission_select` RLS policy decide which policy rows the caller can see. Team-scoped users therefore receive only the rows already visible to them.
 - Returns policy approval and first-draft status counts to users permitted by the existing policy RLS.
-- Returns commission and retention aggregates only when the authenticated caller passes the existing `is_admin_or_owner()` check. If that check errors or returns false, financial metrics are omitted rather than exposed.
+- Returns commission and retention aggregates only when the authenticated caller passes the existing `is_admin_or_owner()` check and the validated JWT has `aal2` assurance (MFA). If either check errors or fails, financial metrics are omitted rather than exposed.
 - Returns no policy IDs, names, contact details, dates of birth, addresses, health details, SSNs, banking data, or other customer-level fields.
 - Performs no writes and triggers no business actions.
 
@@ -46,6 +46,6 @@ Do not paste keys or JWTs into GitHub, source files, chat, or the browser dashbo
 
 - The endpoint currently uses bounded pagination (maximum 20,000 visible policy rows per status query) and fails closed above that limit.
 - Counts are computed per authenticated caller, so team-scoped users should not interpret them as company-wide totals.
-- Financial aggregates are owner/admin-only; team-level staff do not receive commission or retention counts.
+- Financial aggregates are owner/admin-only and require an MFA-authenticated AAL2 session; team-level staff and non-AAL2 owner/admin sessions do not receive commission or retention counts.
 - The connector is read-only. It does not enable AI decisions, outreach, policy changes, payments, or task execution.
 - The endpoint must not be called until its exact allowed origin, authentication behavior, and staging tests have been verified.
