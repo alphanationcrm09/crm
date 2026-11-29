@@ -29,7 +29,9 @@ function publishConnectionState() {
 
 function setStatus(source, message, kind = "muted") {
   const node = $("status-" + source);
-  if (node) { node.textContent = message; node.dataset.kind = kind; }
+  if (!node) return;
+  node.textContent = message;
+  node.dataset.kind = kind;
   const pageNode = $("page-status-" + source);
   if (pageNode) { pageNode.textContent = message; pageNode.dataset.kind = kind; }
 }
