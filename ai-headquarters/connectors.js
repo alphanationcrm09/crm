@@ -102,7 +102,7 @@ async function connect(source) {
   const totp = $("totp-" + source).value.trim();
 
   if (!url.startsWith("https://") || !anonKey || !email || !password) {
-    setStatus(source, "Enter the project URL, public anon/publishable key, email and password.", "error");
+    setStatus(source, "Enter the authorized staff email and password.", "error");
     return;
   }
 
