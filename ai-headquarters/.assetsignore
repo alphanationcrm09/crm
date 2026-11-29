@@ -1,0 +1,10 @@
+# Keep the public deployment limited to the browser dashboard and its browser adapter.
+*.md
+*.py
+tests/
+.gitignore
+wrangler.jsonc
+__pycache__/
+data/
+.env*
+.dev.vars*
