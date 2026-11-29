@@ -348,8 +348,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const byId=id=>document.getElementById(id);
  const pages={dashboard:byId('page-dashboard'),crm:byId('page-crm'),website:byId('page-website'),connections:byId('page-connections')};
  const move=(id,page)=>{const node=byId(id);if(node)pages[page].append(node);};
- ['today','integrationNotice'].forEach(id=>move(id,'dashboard'));
- move('today','dashboard');
+ move('integrationNotice','dashboard');
  const hero=document.querySelector('.hero');if(hero)pages.dashboard.prepend(hero);
  const notice=byId('integrationNotice');if(notice)pages.dashboard.append(notice);
  const stats=document.querySelector('.stats');if(stats)pages.dashboard.append(stats);
