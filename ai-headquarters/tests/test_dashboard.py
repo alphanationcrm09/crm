@@ -51,6 +51,10 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("localStorage", self.html)
         self.assertIn("Local demo task", self.html)
 
+    def test_owner_welcome_greeting_is_present(self):
+        self.assertIn('Hey Khanum, welcome!', self.html)
+        self.assertIn('Your Alpha Nation headquarters is ready.', self.html)
+
     def test_dashboard_uses_official_alpha_nation_website_logo(self):
         self.assertIn("data:image/png;base64,", self.html)
         self.assertNotIn("raw.githubusercontent.com/alphanationcrm09/alpha-nation-website", self.html)
