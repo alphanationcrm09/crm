@@ -1,5 +1,5 @@
 // Alpha Nation AI HQ browser connector.
-// Auth sessions persist in this browser's localStorage until sign-out or token expiry. Passwords are never stored.
+// Auth sessions persist only in this browser tab session and restore after refresh. Closing the tab ends the session; passwords are never stored.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SOURCES = {
@@ -117,7 +117,7 @@ async function connect(source) {
   $("connect-" + source).disabled = true;
   try {
     const client = createClient(url, anonKey, {
-      auth: { persistSession: true, storage: window.localStorage, autoRefreshToken: true, detectSessionInUrl: false },
+      auth: { persistSession: true, storage: window.sessionStorage, autoRefreshToken: true, detectSessionInUrl: false },
     });
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error || !data.session) throw new Error(error?.message || "Sign-in did not create a session.");
