@@ -62,8 +62,9 @@ if (-not (Test-Path -LiteralPath $tokenPath)) {
     $token = (Get-Content -LiteralPath $tokenPath -Raw).Trim()
 }
 if ($token.Length -lt 32) { throw "The saved local token is invalid. Delete the token file and retry." }
-$identity = "$env:USERDOMAIN\$env:USERNAME"
-& icacls.exe $tokenPath /inheritance:r /grant:r ($identity + ":(R,W)") "SYSTEM:(F)" | Out-Null
+$userSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+if ([string]::IsNullOrWhiteSpace($userSid)) { throw "Could not identify the current Windows user." }
+& icacls.exe $tokenPath /inheritance:r /grant:r ("*" + $userSid + ":(R,W)") "*S-1-5-18:(F)" | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "Could not restrict access to the private token file."
 }
