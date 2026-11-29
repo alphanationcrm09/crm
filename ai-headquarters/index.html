@@ -139,6 +139,16 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <p class="muted safety-note" id="integrationSafetyNote">CRM and website data remain separate. Only approved aggregate metrics are displayed. No customer-level records are requested, displayed or sent to an AI model.</p>
   </article>
 
+
+  <article class="card command" id="localAiPanel">
+   <div class="sectionhead"><h2>Local AI runtime</h2><span>Private · this computer only</span></div>
+   <p class="muted">Connect this dashboard to Ollama running on your Windows laptop. The bridge listens only on localhost. Do not share its access token.</p>
+   <label for="bridgeToken" class="muted">Private access token</label>
+   <input id="bridgeToken" type="password" autocomplete="off" placeholder="Paste the token created on your laptop" style="width:100%;margin:7px 0;padding:11px;border:1px solid var(--line);border-radius:9px">
+   <div class="actions"><button id="connectLocalAi" type="button">Connect local AI</button><button id="disconnectLocalAi" class="secondary" type="button">Disconnect</button></div>
+   <p id="localAiStatus" class="connection-status" aria-live="polite">Not connected · local model not verified</p>
+   <div id="localAiAgents" class="metrics"></div>
+  </article>
 <section class="grid main">
  <div class="grid">
   <article class="card"><div class="sectionhead"><h2>AI departments</h2><span>Planned structure</span></div><div class="grid departments">
@@ -151,7 +161,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build">Planned</div></div></div>
    <div class="dept"><div class="ico">✓</div><div><h3>Compliance & QA</h3><p>Consent, DNC, licensing, disclosure and audit checks.</p><div class="status build">Planned</div></div></div>
   </div></article>
-  <article class="card command"><div class="sectionhead"><h2>Give the AI CEO a task</h2><span>Local task list only</span></div><p class="muted">Add a work item to the prototype queue. It will not be executed by an AI agent.</p><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="180" placeholder="Example: Review the website SEO and prepare an audit" required><button type="submit">Add task</button></form><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
+  <article class="card command"><div class="sectionhead"><h2>Give the AI CEO a task</h2><span>Local task list only</span></div><p class="muted">Add a work item. When local AI is connected, the AI CEO prepares a plan; otherwise the item stays queued. Nothing is automatically executed.</p><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="500" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask AI CEO</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
  </div>
  <aside class="grid">
   <article class="card"><div class="sectionhead"><h2>Owner approvals</h2><span>Safety policy</span></div>
@@ -161,10 +171,10 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <div class="approval"><div><strong>Low-risk code updates</strong><small>Branch, tests, preview and rollback</small></div><span class="tag">Gated</span></div>
   </article>
   <article class="card"><div class="sectionhead"><h2>Build sequence</h2><span>Milestones</span></div>
-   <div class="approval"><div><strong>01 · Dashboard & task registry</strong><small>Current prototype milestone</small></div><span class="tag">In progress</span></div>
-   <div class="approval"><div><strong>02 · Secure data contracts</strong><small>Read-only integration design</small></div><span class="tag">Next</span></div>
-   <div class="approval"><div><strong>03 · AI CEO runtime</strong><small>Local model adapter and permissions</small></div><span class="tag">Pending</span></div>
-   <div class="approval"><div><strong>04 · Specialist departments</strong><small>Enable in stages after tests</small></div><span class="tag">Pending</span></div>
+   <div class="approval"><div><strong>01 · Dashboard & secure integrations</strong><small>Prototype and read-only connectors</small></div><span class="tag">Built · verification pending</span></div>
+   <div class="approval"><div><strong>02 · Local AI bridge</strong><small>Loopback-only API with token authentication</small></div><span class="tag">Ready for laptop setup</span></div>
+   <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>Shared local model · planning only</small></div><span class="tag">After model connection</span></div>
+   <div class="approval"><div><strong>04 · Shared cloud task registry</strong><small>Requires separate secure storage design</small></div><span class="tag">Not provisioned</span></div>
   </article>
   <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on local keyword routing</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
   <article class="card"><div class="sectionhead"><h2>System health</h2><span>Current prototype</span></div><div class="approval"><div><strong>Dashboard interface</strong><small>Static frontend</small></div><span class="status ready">Available</span></div><div class="approval"><div><strong>AI model</strong><small>No runtime connected</small></div><span class="status build">Not connected</span></div><div class="approval"><div><strong>Business databases</strong><small id="databaseDetail">Read-only aggregate connections</small></div><span class="status build" id="databaseStatus">Not connected</span></div></article>
@@ -208,6 +218,54 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  }
  window.addEventListener("alpha-hq-connection-state",updateConnectionSummary);
  updateConnectionSummary({detail:{connected:{}}});
+})();
+</script>
+
+
+<script>
+(function(){
+ const tokenInput=document.getElementById('bridgeToken');
+ const status=document.getElementById('localAiStatus');
+ const agents=document.getElementById('localAiAgents');
+ const planBox=document.getElementById('aiPlan');
+ const form=document.getElementById('taskForm');
+ let connected=false, token='';
+ const setStatus=(message,kind='muted')=>{status.textContent=message;status.dataset.kind=kind;};
+ async function api(path,options={}){
+  const response=await fetch('http://127.0.0.1:8765'+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});
+  const data=await response.json().catch(()=>({error:'Unreadable local bridge response'}));
+  if(!response.ok)throw new Error(data.error||'Local AI request failed');
+  return data;
+ }
+ document.getElementById('connectLocalAi').addEventListener('click',async()=>{
+  token=tokenInput.value.trim();if(token.length<32){setStatus('Enter the full private token from your laptop.','error');return;}
+  setStatus('Checking local model…');
+  try{
+   const health=await api('/health');
+   if(!health.model_available)throw new Error('Ollama is running, but '+health.configured_model+' is not installed.');
+   const data=await api('/agents');
+   agents.replaceChildren();
+   const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · '+data.agents.length+' department roles';agents.append(note);
+   for(const agent of data.agents){const line=document.createElement('p');line.textContent=agent.name+' · '+agent.mission;agents.append(line);}
+   connected=true;setStatus('Connected · local model verified · planning only','ok');
+  }catch(error){connected=false;token='';setStatus(error.message||'Local AI is unavailable.','error');}
+ });
+ document.getElementById('disconnectLocalAi').addEventListener('click',()=>{connected=false;token='';tokenInput.value='';agents.replaceChildren();setStatus('Disconnected · no token retained','muted');});
+ form.addEventListener('submit',async(event)=>{
+  event.preventDefault();const request=document.getElementById('taskInput').value.trim();if(!request)return;
+  if(!connected){planBox.textContent='Local AI is not connected. The task has not been sent to a model.';return;}
+  planBox.textContent='AI CEO is preparing a plan…';
+  try{
+   const result=await api('/plan',{method:'POST',body:JSON.stringify({agent:'ceo',request})});
+   planBox.replaceChildren();
+   const title=document.createElement('strong');title.textContent=result.plan.title;
+   const summary=document.createElement('p');summary.textContent=result.plan.summary;
+   const list=document.createElement('ol');for(const step of result.plan.steps){const li=document.createElement('li');li.textContent=step;list.append(li);}
+   const approvals=document.createElement('p');approvals.textContent=result.plan.approvals.length?'Human review: '+result.plan.approvals.join('; '):'No additional approvals identified by the model; owner review is still required.';
+   const notice=document.createElement('small');notice.textContent='Planning only. No business action was executed.';
+   planBox.append(title,summary,list,approvals,notice);
+  }catch(error){planBox.textContent=error.message||'AI plan failed.';connected=false;setStatus('Connection lost · reconnect required','error');}
+ });
 })();
 </script>
 
