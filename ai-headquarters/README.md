@@ -51,7 +51,7 @@ No AI model is running, no Supabase connector is deployed, no live dashboard dat
 
 ## Browser connection layer
 
-The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It uses each project's public anon/publishable key and an authorized user's own login. Sessions are memory-only (`persistSession: false`); passwords and MFA codes are cleared after sign-in and are not stored. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
+The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It embeds each project's public `sb_publishable_` key (designed for browser use) and still requires an authorized user's own login. Sessions are memory-only (`persistSession: false`); passwords and MFA codes are cleared after sign-in and are not stored. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
 
 The browser validates the connector response against the aggregate-only allowlist before rendering counts. The two projects remain separate. This layer is a client adapter only: it does not deploy the Edge Functions, configure CORS origins, or make the endpoints live. Both connectors remain unavailable until deployed and tested in staging with the final dashboard origin. Do not host this owner console publicly without adding an access-control boundary.
 
