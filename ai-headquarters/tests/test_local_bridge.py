@@ -1,0 +1,34 @@
+import importlib.util
+import inspect
+import unittest
+from pathlib import Path
+from unittest.mock import MagicMock
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("alpha_local_bridge", ROOT / "local_bridge.py")
+bridge = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bridge)
+
+class LocalBridgeTests(unittest.TestCase):
+    def test_server_binds_only_to_loopback(self):
+        self.assertIn('("127.0.0.1", 8765)', inspect.getsource(bridge.main))
+
+    def test_origin_and_token_are_both_required(self):
+        handler = object.__new__(bridge.Handler)
+        handler.headers = {"Origin": bridge.ALLOWED_ORIGIN, "Authorization": "Bearer " + "a" * 40}
+        handler.server = MagicMock(token="a" * 40)
+        handler._json = MagicMock()
+        self.assertTrue(handler._authorized())
+        handler.headers = {"Origin": "https://evil.example", "Authorization": "Bearer " + "a" * 40}
+        self.assertFalse(handler._authorized())
+        handler.headers = {"Origin": bridge.ALLOWED_ORIGIN, "Authorization": "Bearer wrong"}
+        self.assertFalse(handler._authorized())
+
+    def test_agent_registry_contains_only_planning_roles(self):
+        from agent_runtime import list_agents
+        agents = list_agents()
+        self.assertEqual(len(agents), 8)
+        self.assertTrue(all(agent["execution_enabled"] is False for agent in agents))
+
+if __name__ == "__main__":
+    unittest.main()
