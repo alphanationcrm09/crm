@@ -1,5 +1,20 @@
 # Alpha Nation AI Headquarters — Local CEO Planner
 
+## Brand palette
+
+The dashboard uses the approved Alpha Nation AI HQ palette:
+
+- Cream `#F5EFE6` — main page background.
+- Ink `#251F24` — primary text and high-contrast controls.
+- Orchid Pink `#B96D9B` — primary actions, active elements and emphasis.
+- Muted Taupe `#D8C9BE` — borders, dividers and secondary status styling.
+
+Supporting surface shades are tints of Cream, Ink and Orchid Pink. The dashboard does not use a separate bright green, blue, or gold status palette.
+
+## Deployment gate
+
+See [DEPLOYMENT-GATE.md](./DEPLOYMENT-GATE.md) for the exact hosting, origin-secret, staging, authorization and security checks required before live deployment.
+
 ## Current capability
 
 This first CEO component is a local, deterministic task planner. It routes an owner-written task to a department, assigns a risk label, stores a local JSON queue, and appends an audit event. It does not call an AI model, connect the dashboard to live Supabase data, send messages, make calls, modify customer records, or execute tasks.
