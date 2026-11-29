@@ -208,14 +208,14 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <section class="grid main">
  <div class="grid">
   <article class="card"><div class="sectionhead"><h2>AI departments</h2><span>Planned structure</span></div><div class="grid departments">
-   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build">Planning profile configured</div></div></div>
-   <div class="dept"><div class="ico">↗</div><div><h3>Marketing & Growth</h3><p>SEO audits, content drafts, social planning and campaign analysis.</p><div class="status build">Planning profile configured</div></div></div>
-   <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Buyer research, inquiry intake, lead organization and appointment routing.</p><div class="status build">Planned</div></div></div>
-   <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>CRM quality checks, agent coordination, buyer updates and follow-up queues.</p><div class="status build">Planned</div></div></div>
-   <div class="dept"><div class="ico">$</div><div><h3>Finance</h3><p>Read-only commission, retention, payout and reconciliation reporting.</p><div class="status build">Planned</div></div></div>
-   <div class="dept"><div class="ico">⌘</div><div><h3>Technology</h3><p>Website, CRM development, testing and deployment monitoring.</p><div class="status build">Planned</div></div></div>
-   <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build">Planned</div></div></div>
-   <div class="dept"><div class="ico">✓</div><div><h3>Compliance & QA</h3><p>Consent, DNC, licensing, disclosure and audit checks.</p><div class="status build">Planned</div></div></div>
+   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">↗</div><div><h3>Marketing & Growth</h3><p>SEO audits, content drafts, social planning and campaign analysis.</p><div class="status build" data-agent-status="marketing">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Buyer research, inquiry intake, lead organization and appointment routing.</p><div class="status build" data-agent-status="acquisition">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>CRM quality checks, agent coordination, buyer updates and follow-up queues.</p><div class="status build" data-agent-status="operations">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">$</div><div><h3>Finance</h3><p>Read-only commission, retention, payout and reconciliation reporting.</p><div class="status build" data-agent-status="finance">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">⌘</div><div><h3>Technology</h3><p>Website, CRM development, testing and deployment monitoring.</p><div class="status build" data-agent-status="technology">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build" data-agent-status="customer_care">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">✓</div><div><h3>Compliance & QA</h3><p>Consent, DNC, licensing, disclosure and audit checks.</p><div class="status build" data-agent-status="compliance">Offline · awaiting local model</div></div></div>
   </div></article>
   <article class="card command"><div class="sectionhead"><h2>Assign a task to an AI department</h2><span>Local task list only</span></div><p class="muted">Choose a role and enter a work request. The connected local model prepares a plan only; nothing is automatically executed. Tasks remain in this browser.</p><label for="agentSelect" class="muted">Department role</label><select id="agentSelect" style="width:100%;margin:7px 0 10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit"><option value="ceo">AI CEO · Company-wide planning</option><option value="marketing">Marketing & Growth</option><option value="acquisition">Sales & Acquisition</option><option value="operations">Operations</option><option value="finance">Finance</option><option value="technology">Technology</option><option value="customer_care">Customer Care</option><option value="compliance">Compliance & QA</option></select><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="500" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask selected role</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
  </div>
@@ -247,7 +247,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  function departmentFor(text){const s=text.toLowerCase();const map={technology:['website','code','github','cloudflare','deploy','bug','software','test'],marketing:['seo','marketing','content','social','keyword','campaign'],acquisition:['buyer','lead','prospect','appointment','inquiry'],operations:['crm','policy','agent','carrier','follow-up','follow up'],finance:['commission','payout','invoice','revenue','payment','chargeback','retention'],customer_care:['support','thank-you','thank you','reminder','customer message'],compliance:['consent','dnc','do not call','license','licensing','opt-out','opt out']};let best='operations',score=0;Object.entries(map).forEach(([dept,words])=>{const n=words.filter(w=>s.includes(w)).length;if(n>score){best=dept;score=n;}});return best;}
  function render(){ $('taskCount').textContent=tasks.length;const list=$('taskList');list.innerHTML='';if(!tasks.length){list.innerHTML='<div class="empty">No demo tasks yet. Add one above to test the task queue.</div>';}tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';const dot=document.createElement('span');dot.className='dot';const body=document.createElement('div');const title=document.createElement('strong');title.textContent=t.text;const meta=document.createElement('small');meta.textContent='Local demo task · Department: '+(t.department||'operations')+' · '+(t.status||'queued')+' · '+new Date(t.created).toLocaleString();body.append(title,meta);const remove=document.createElement('button');remove.className='secondary';remove.type='button';remove.textContent='Remove';remove.style.padding='5px 8px';remove.style.fontSize='10px';remove.addEventListener('click',()=>{tasks.splice(i,1);save();});row.append(dot,body,remove);list.append(row);});const queued=tasks.filter(t=>(t.status||'queued')==='queued').length;const completed=tasks.filter(t=>t.status==='completed').length;const activeDepts=new Set(tasks.map(t=>t.department||'operations'));$('reportTotal').textContent=tasks.length;$('reportQueued').textContent=queued;$('reportCompleted').textContent=completed;$('reportDepartments').textContent=activeDepts.size;}
  function save(){try{localStorage.setItem(key,JSON.stringify(tasks));}catch(_){}render();}
- $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole==='ceo'?departmentFor(text):selectedRole,status:'queued',created:new Date().toISOString()});$('taskInput').value='';save();});
+ $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole==='ceo'?departmentFor(text):selectedRole,status:'queued',created:new Date().toISOString()});save();});
  $('clearTasks').addEventListener('click',()=>{tasks=[];save();});
  render();
 })();
@@ -295,8 +295,12 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const setStatus=(message,kind='muted')=>{status.textContent=message;status.dataset.kind=kind;};
  function setRuntimeState(isConnected, model=''){
   roleCount.textContent=isConnected?'8 / 8':'0 / 8';
-  roleNote.textContent=isConnected?'Eight planning roles · one shared local model':'Connect the local model to activate planning roles';
-  if(modelStatus){modelStatus.textContent=isConnected?'Connected':'Not connected';modelStatus.className=isConnected?'status ready':'status build';}
+  roleNote.textContent=isConnected?'Eight planning roles responding through one shared local model':'Local model offline · roles cannot generate plans';
+  document.querySelectorAll('[data-agent-status]').forEach(node=>{
+   node.textContent=isConnected?'Ready · planning only':'Offline · awaiting local model';
+   node.className=isConnected?'status ready':'status build';
+  });
+  if(modelStatus){modelStatus.textContent=isConnected?'Connected · 8 roles available':'Not connected';modelStatus.className=isConnected?'status ready':'status build';}
   if(modelDetail)modelDetail.textContent=isConnected?'Local Ollama · '+model+' · planning only':'Ollama runtime not connected';
  }
  async function api(path,options={}){
@@ -324,6 +328,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  form.addEventListener('submit',async(event)=>{
   event.preventDefault();const request=document.getElementById('taskInput').value.trim();if(!request)return;
   if(!connected){planBox.textContent='Local AI is not connected. The task remains in the local browser queue.';return;}
+  document.getElementById('taskInput').value='';
   const selectedAgent=agentSelect.value;
   const selectedProfile=availableAgents.find(agent=>agent.id===selectedAgent);
   planBox.textContent=(selectedProfile?.name||'Selected role')+' is preparing a plan…';
