@@ -100,10 +100,14 @@ def build_plan(owner_request, department=None):
     except (KeyError, TypeError, json.JSONDecodeError) as exc:
         raise ModelResponseError('The model did not return valid JSON.') from exc
     allowed = {'technology', 'marketing', 'acquisition', 'operations', 'finance', 'customer_care', 'compliance'}
-    if not isinstance(plan, dict) or plan.get('department') not in allowed:
-        raise ModelResponseError('The model plan failed department validation.')
-    if department is not None and plan.get('department') != department:
-        raise ModelResponseError('The model returned a plan for a different department.')
+    if not isinstance(plan, dict):
+        raise ModelResponseError('The model plan must be a JSON object.')
+    if department is not None:
+        # The selected, server-validated role is authoritative. Small local models
+        # sometimes mislabel the department even when they follow its instructions.
+        plan['department'] = department
+    elif plan.get('department') not in allowed:
+        raise ModelResponseError('The AI CEO plan failed department validation.')
     if not isinstance(plan.get('title'), str) or not isinstance(plan.get('summary'), str):
         raise ModelResponseError('The model plan is missing a title or summary.')
     if not isinstance(plan.get('steps'), list) or not 1 <= len(plan['steps']) <= 6 or not all(isinstance(x, str) for x in plan['steps']):
