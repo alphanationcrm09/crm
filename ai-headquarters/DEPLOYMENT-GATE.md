@@ -1,33 +1,44 @@
-# Alpha Nation AI HQ — Deployment Gate
+# Alpha Nation AI HQ — Deployment and activation gate
 
-## Current state
+## Verified state (2026-11-30)
 
-The dashboard and read-only connector source are in the development branch. The dashboard is not deployed, and neither metrics Edge Function is deployed. Production CRM and website databases have not been modified.
+- GitHub development branch: `feat/alpha-nation-ai-hq-foundation`.
+- Draft PR #4 remains open and unmerged.
+- CRM Supabase project is `ACTIVE_HEALTHY`; `ai-hq-crm-metrics` is ACTIVE (version 1, JWT verification on).
+- Website Supabase project is `ACTIVE_HEALTHY`; `ai-hq-website-metrics` is ACTIVE (version 2, JWT verification on).
+- The dashboard has separate browser sign-in panels and strict aggregate response validation.
+- Cloudflare Access must remain enabled on the owner console.
 
-## Required before deployment
+## Required deployment verification
 
-1. Choose and verify the final HTTPS origin that will serve `ai-headquarters/index.html`.
-2. Ensure the owner console is hosted only on a controlled origin. Do not use a guessed or temporary URL.
-3. Configure the exact origin as `AI_HQ_ALLOWED_ORIGIN` in the CRM project and separately in the website project using an authorized Supabase project settings interface.
-4. Verify the secret is not committed to Git, exposed in browser code, or set to a wildcard.
-5. Deploy `ai-hq-crm-metrics` only to the CRM project.
-6. Deploy `ai-hq-website-metrics` only to the website project.
-7. Test with a non-admin CRM user, CRM owner/admin with MFA, website staff without AAL2, and website staff with AAL2.
-8. Confirm no customer-level fields are returned and that financial metrics remain hidden for unauthorized CRM users.
-9. Review Supabase Security Advisor findings before production launch.
+1. Confirm Cloudflare's Git integration is building the intended branch and the configured root directory is `ai-headquarters`.
+2. Confirm the latest commit has a successful Cloudflare Worker deployment, not only a GitHub Actions test run.
+3. Open the Worker through Cloudflare Access and verify the updated Glacier White / Midnight Navy / Orchid UI and inline SVG wolf.
+4. Sign in with an authorized CRM staff account and verify aggregate policy metrics.
+5. Test CRM finance visibility using an authorized owner/admin with AAL2 and a non-admin account.
+6. Sign in to the Website project with authorized staff and verify MFA/AAL2 behavior and aggregate inquiry/appointment metrics.
+7. Confirm failed authentication, missing CORS origin, invalid payloads and unavailable sources remain visibly disconnected; never convert errors into zero counts.
+8. Confirm no customer-level fields are rendered or sent to an AI model.
 
-## Current tooling limitation
+## Origin secret
 
-The connected Supabase management actions available to this workflow support function deployment and project inspection but do not expose a project-secret-setting operation. Therefore the exact origin secret cannot currently be configured through the available integration. Do not deploy the connectors with wildcard CORS, guessed origin values, or weakened authentication.
+The Edge Functions are deployed and ACTIVE, but the configured `AI_HQ_ALLOWED_ORIGIN` value cannot be read through the connected Supabase tools. Verify in each Supabase project's Edge Function secrets settings that it exactly matches the deployed HTTPS Worker origin. Do not use a wildcard, guessed origin, or disable authentication.
 
-## AI runtime and automation gate
+## AI runtime activation
 
-The local Ollama adapter is source code only. Install and run a local model on a suitable machine before enabling model calls. Keep task execution disabled until every tool has an explicit permission boundary, audit trail, timeout, retry policy, and owner approval rule.
+The local adapter uses Ollama at `127.0.0.1:11434` and defaults to `qwen2.5:3b`. It must be installed and running on the intended host, with the model installed, before planning requests can use it. A browser-hosted Cloudflare Worker cannot reach a user's localhost machine as a shared server runtime.
 
-## Production safety
+The current model adapter is planning-only. Before any department agent is considered live, it needs:
+- a defined department prompt and permitted data/tools;
+- authenticated server-side runtime, with secrets kept out of the browser;
+- per-tool authorization and least-privilege credentials;
+- immutable audit logging and traceable task ownership;
+- timeouts, bounded retries, idempotency and failure handling;
+- human approval for external communications, customer records, insurance decisions, payments, commissions and production changes;
+- end-to-end tests using synthetic records.
 
-- No service-role key in browser code.
-- No customer PII in AI prompts or aggregate dashboards.
-- No automatic outbound campaigns, calls, payments, commission updates, or production database writes.
-- Use a staging project or test records for end-to-end verification.
-- Keep the development pull request separate from production until review and verification are complete.
+Do not turn on outbound calls, SMS, email, policy changes, payments or autonomous production writes as part of a visual deployment.
+
+## Existing security findings
+
+The CRM Security Advisor currently reports callable SECURITY DEFINER functions in the existing application and disabled leaked-password protection. These findings require a separate function-by-function impact review. Do not bulk-revoke functions or change auth settings as part of the AI HQ visual rollout, because existing CRM and salon workflows could break.
