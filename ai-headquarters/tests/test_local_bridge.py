@@ -50,6 +50,19 @@ class LocalBridgeTests(unittest.TestCase):
             host, _ = model_client._settings()
             self.assertEqual(host, "http://127.0.0.1:11434")
 
+    def test_windows_launcher_checks_and_protects_local_runtime(self):
+        launcher = (ROOT / "Start-AlphaNationAI.ps1").read_text(encoding="utf-8")
+        for required in (
+            "http://127.0.0.1:11434/api/tags",
+            "qwen2.5:3b",
+            "secrets.token_urlsafe(32)",
+            "WindowsIdentity",
+            "icacls.exe",
+            "local_bridge.py",
+            "--token",
+        ):
+            self.assertIn(required, launcher)
+
     def test_agent_registry_contains_only_planning_roles(self):
         from agent_runtime import list_agents
         agents = list_agents()
