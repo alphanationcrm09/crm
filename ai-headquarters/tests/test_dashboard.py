@@ -50,6 +50,19 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("data.agents.length!==8", self.html)
         self.assertIn("agent:selectedAgent", self.html)
 
+    def test_ai_request_is_captured_before_input_is_cleared(self):
+        queue_handler = self.html.index("tasks.unshift({text,department:selectedRole")
+        ai_handler = self.html.index("const request=document.getElementById('taskInput').value.trim()", queue_handler)
+        clear = self.html.index("document.getElementById('taskInput').value='';", ai_handler)
+        self.assertLess(queue_handler, ai_handler)
+        self.assertLess(ai_handler, clear)
+        self.assertNotIn("$('taskInput').value='';", self.html[queue_handler:ai_handler])
+
+    def test_all_department_cards_reflect_runtime_readiness(self):
+        for role in ("ceo", "marketing", "acquisition", "operations", "finance", "technology", "customer_care", "compliance"):
+            self.assertIn('data-agent-status="' + role + '"', self.html)
+        self.assertIn("document.querySelectorAll('[data-agent-status]')", self.html)
+
     def test_dashboard_includes_compliance_and_daily_report(self):
         self.assertIn('Compliance & QA', self.html)
         self.assertIn('Daily operations report', self.html)
