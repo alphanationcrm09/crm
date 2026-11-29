@@ -78,4 +78,9 @@ Write-Host "If Chrome asks whether the dashboard may access local network device
 Write-Host "Keep this PowerShell window open. Press Ctrl+C here to stop the bridge."
 Start-Process -FilePath "notepad.exe" -ArgumentList $tokenPath
 Write-Host ""
-& $python -u $bridgePath --token $token
+$env:ALPHA_HQ_BRIDGE_TOKEN = $token
+try {
+    & $python -u $bridgePath
+} finally {
+    Remove-Item Env:ALPHA_HQ_BRIDGE_TOKEN -ErrorAction SilentlyContinue
+}
