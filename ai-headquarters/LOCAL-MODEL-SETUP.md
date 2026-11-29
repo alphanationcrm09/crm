@@ -22,15 +22,27 @@ From the `ai-headquarters` directory:
 
 ```sh
 python model_client.py check
+python agent_runtime.py health
+python agent_runtime.py agents
 ```
 
-The result reports whether the configured model is installed. The default endpoint is `http://127.0.0.1:11434`.
+The health command reports whether the configured model is installed. The agents command lists the eight department roles. All roles share the same local model; they are separate role instructions, not eight separately hosted models. The default endpoint is `http://127.0.0.1:11434`.
 
-## 4. Use the Python adapter
+## 4. Ask a department to prepare a plan
+
+```sh
+python agent_runtime.py plan --agent ceo "Prepare this week's company priorities"
+python agent_runtime.py plan --agent marketing "Review website SEO and prepare improvements"
+python agent_runtime.py plan --agent finance "Review the payout reconciliation process"
+```
+
+Available roles: `ceo`, `marketing`, `acquisition`, `operations`, `finance`, `technology`, `customer_care`, `compliance`. Each request returns a proposed plan only. The model does not run the steps.
+
+The Python adapter remains available:
 
 ```python
 from model_client import build_plan
-plan = build_plan('Review the website SEO and prepare a prioritized improvement plan')
+plan = build_plan('Review website SEO and prepare a prioritized improvement plan')
 print(plan)
 ```
 
