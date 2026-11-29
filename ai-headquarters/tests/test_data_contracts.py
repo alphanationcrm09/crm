@@ -68,16 +68,20 @@ class DataContractTests(unittest.TestCase):
         self.assertEqual(result["automated_actions_executed"], 0)
 
 
-    def test_dashboard_has_separate_in_memory_connection_controls(self):
+    def test_dashboard_has_separate_tab_session_connection_controls(self):
         html = (ROOT / "index.html").read_text()
         self.assertIn('id="connect-crm"', html)
         self.assertIn('id="connect-website"', html)
         self.assertIn('type="module" src="./connectors.js"', html)
-        self.assertIn("Passwords and sessions are kept in page memory", html)
+        self.assertIn("browser tab session", html)
+        self.assertIn("restored after page refresh", html)
 
     def test_browser_connector_uses_only_approved_aggregate_metrics(self):
         source = (ROOT / "connectors.js").read_text()
-        self.assertIn("persistSession: false", source)
+        self.assertIn("persistSession: true", source)
+        self.assertIn("storage: window.sessionStorage", source)
+        self.assertIn("restoreSession(source)", source)
+        self.assertIn("getSession()", source)
         self.assertIn("signInWithPassword", source)
         self.assertIn("challengeAndVerify", source)
         self.assertIn("functions.invoke", source)
