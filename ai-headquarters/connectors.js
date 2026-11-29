@@ -1,5 +1,5 @@
 // Alpha Nation AI HQ browser connector.
-// Auth sessions persist only in this browser tab sessionStorage. Closing the tab clears them.
+// Auth sessions persist only in this browser tab session and restore after refresh. Closing the tab ends the session; passwords are never stored.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SOURCES = {
@@ -32,6 +32,8 @@ function setStatus(source, message, kind = "muted") {
   if (!node) return;
   node.textContent = message;
   node.dataset.kind = kind;
+  const pageNode = $("page-status-" + source);
+  if (pageNode) { pageNode.textContent = message; pageNode.dataset.kind = kind; }
 }
 
 function validatePayload(source, payload) {
@@ -56,7 +58,7 @@ function validatePayload(source, payload) {
 }
 
 function renderMetrics(source, payload) {
-  const target = $("metrics-" + source);
+  const target = $("metrics-" + source + "-page") || $("metrics-" + source);
   target.replaceChildren();
   if (source === "crm" && payload.financial_metrics_restricted === true) {
     const note = document.createElement("p");
@@ -96,7 +98,8 @@ function renderMetrics(source, payload) {
       target.append(table);
     }
   }
-  $("generated-" + source).textContent = "Updated " + new Date(payload.generated_at).toLocaleString();
+  const generated = $("generated-" + source + "-page") || $("generated-" + source);
+  if (generated) generated.textContent = "Updated " + new Date(payload.generated_at).toLocaleString();
 }
 
 async function connect(source) {
@@ -167,8 +170,10 @@ function disconnect(source) {
   if (client) client.auth.signOut();
   sessions.delete(source);
   publishConnectionState();
-  $("metrics-" + source).replaceChildren();
-  $("generated-" + source).textContent = "";
+  const metrics = $("metrics-" + source + "-page") || $("metrics-" + source);
+  if (metrics) metrics.replaceChildren();
+  const generated = $("generated-" + source + "-page") || $("generated-" + source);
+  if (generated) generated.textContent = "";
   setStatus(source, "Disconnected · no session held", "muted");
 }
 
