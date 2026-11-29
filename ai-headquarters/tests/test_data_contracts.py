@@ -73,7 +73,7 @@ class DataContractTests(unittest.TestCase):
         self.assertIn('id="connect-crm"', html)
         self.assertIn('id="connect-website"', html)
         self.assertIn('type="module" src="./connectors.js"', html)
-        self.assertIn("Passwords, keys and sessions are kept in page memory", html)
+        self.assertIn("Passwords and sessions are kept in page memory", html)
 
     def test_browser_connector_uses_only_approved_aggregate_metrics(self):
         source = (ROOT / "connectors.js").read_text()
