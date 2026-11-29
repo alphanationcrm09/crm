@@ -1,0 +1,29 @@
+name: AI Headquarters prototype checks
+
+on:
+  pull_request:
+    paths:
+      - "ai-headquarters/**"
+      - ".github/workflows/ai-headquarters-checks.yml"
+  push:
+    branches:
+      - "feat/alpha-nation-ai-hq-foundation"
+    paths:
+      - "ai-headquarters/**"
+      - ".github/workflows/ai-headquarters-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run dashboard structure tests
+        run: python -m unittest discover -s ai-headquarters/tests -v
