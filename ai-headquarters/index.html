@@ -372,7 +372,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  addBusinessPage('crm','CRM intelligence','Policy operations and approved aggregate reporting','crm');
  addBusinessPage('website','Website performance','Inbound inquiries and appointment activity','website');
  pageIntro('connections','System access','Connections','Manage secure sign-in for Alpha Nation business systems.');
- const panel=byId('integration-panel');if(panel){const p=panel.querySelector(':scope > p');if(p)p.textContent='Connect each Supabase project once. Active sessions are retained securely in this browser until you disconnect or the session expires. Passwords are never stored.';}
+ const panel=byId('integration-panel');if(panel){const p=panel.querySelector(':scope > p');if(p)p.textContent='Connect each Supabase project once. Sessions restore after refresh in this browser tab. Closing the tab ends the session; passwords are never stored.';}
  const nav=[...document.querySelectorAll('.nav-link')];
  function show(name){Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));nav.forEach(btn=>{if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});}
  nav.forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.page)));
