@@ -1,5 +1,5 @@
 // Alpha Nation AI HQ browser connector.
-// Sessions and entered configuration remain in memory only; nothing is persisted by this connector.
+// Auth sessions persist only in this browser tab sessionStorage. Closing the tab clears them.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SOURCES = {
@@ -21,6 +21,11 @@ const SOURCES = {
 
 const sessions = new Map();
 const $ = (id) => document.getElementById(id);
+
+function publishConnectionState() {
+  const connected = Object.fromEntries([...sessions.keys()].map((key) => [key, true]));
+  window.dispatchEvent(new CustomEvent("alpha-hq-connection-state", { detail: { connected } }));
+}
 
 function setStatus(source, message, kind = "muted") {
   const node = $("status-" + source);
@@ -110,7 +115,7 @@ async function connect(source) {
   $("connect-" + source).disabled = true;
   try {
     const client = createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false },
+      auth: { persistSession: true, storage: window.sessionStorage, autoRefreshToken: true, detectSessionInUrl: false },
     });
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error || !data.session) throw new Error(error?.message || "Sign-in did not create a session.");
@@ -134,6 +139,7 @@ async function connect(source) {
     }
 
     sessions.set(source, client);
+    publishConnectionState();
     $("password-" + source).value = "";
     const totpInput = $("totp-" + source);
     if (totpInput) totpInput.value = "";
@@ -148,6 +154,7 @@ async function connect(source) {
     setStatus(source, "Connected · aggregate metrics only", "ok");
   } catch (error) {
     sessions.delete(source);
+    publishConnectionState();
     setStatus(source, error?.message || "Connection failed.", "error");
   } finally {
     $("connect-" + source).disabled = false;
@@ -158,9 +165,44 @@ function disconnect(source) {
   const client = sessions.get(source);
   if (client) client.auth.signOut();
   sessions.delete(source);
+  publishConnectionState();
   $("metrics-" + source).replaceChildren();
   $("generated-" + source).textContent = "";
   setStatus(source, "Disconnected · no session held", "muted");
+}
+
+async function restoreSession(source) {
+  const config = SOURCES[source];
+  const client = createClient(config.url, config.publishableKey, {
+    auth: { persistSession: true, storage: window.sessionStorage, autoRefreshToken: true, detectSessionInUrl: false },
+  });
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (!data.session) {
+      setStatus(source, "Not connected · sign-in required", "muted");
+      return;
+    }
+    if (source === "website") {
+      const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assuranceError) throw assuranceError;
+      if (assurance?.currentLevel !== "aal2") {
+        setStatus(source, "Session restored · MFA verification required; reconnect to continue", "error");
+        return;
+      }
+    }
+    sessions.set(source, client);
+    publishConnectionState();
+    setStatus(source, "Restored session. Refreshing approved metrics…", "ok");
+    const { data: response, error: invokeError } = await client.functions.invoke(config.functionName, { method: "GET" });
+    if (invokeError) throw new Error(invokeError.message || "Metrics endpoint unavailable.");
+    renderMetrics(source, validatePayload(source, response));
+    setStatus(source, "Connected · aggregate metrics only", "ok");
+  } catch (error) {
+    sessions.delete(source);
+    publishConnectionState();
+    setStatus(source, error?.message || "Could not restore session. Reconnect required.", "error");
+  }
 }
 
 for (const source of Object.keys(SOURCES)) {
@@ -168,3 +210,5 @@ for (const source of Object.keys(SOURCES)) {
   $("connect-" + source).addEventListener("click", () => connect(source));
   $("disconnect-" + source).addEventListener("click", () => disconnect(source));
 }
+publishConnectionState();
+Promise.all(Object.keys(SOURCES).map(restoreSession));
