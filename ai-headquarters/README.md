@@ -1,80 +1,62 @@
-# Alpha Nation AI Headquarters — Local CEO Planner
+# Alpha Nation AI Headquarters
 
-## Brand palette
+## Brand system
 
-The dashboard follows the Alpha Nation website identity:
+The dashboard now uses the approved Alpha Nation AI HQ palette:
 
-- Near-black `#03070D` and deep navy `#071321` — page backgrounds.
-- Navy panels `#0A1725` and `#0D2031` — cards and navigation surfaces.
-- Electric blue `#087DFF` and bright blue `#21A7FF` — primary actions and active states.
-- Cyan `#45D5FF` — highlights and connection indicators.
-- White `#F4F8FC` — primary text; muted blue-grey for supporting text.
+- Midnight Navy `#142B4A` — brand structure, navigation and primary controls.
+- Glacier White `#F4F8FC` — page canvas and workspace surfaces.
+- Orchid Pink `#C078A2` and Soft Rose `#E8B8D1` — highlights and selected states.
+- Slate Ink `#202B3A` — body text.
 
-The official Alpha Nation logo is embedded in the dashboard and displayed on a dark blue logo plate.
+The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo file or base64 image is embedded in the dashboard.
 
-## Deployment gate
+## Current working capabilities
 
-See [DEPLOYMENT-GATE.md](./DEPLOYMENT-GATE.md) for the exact hosting, origin-secret, staging, authorization and security checks required before live deployment.
+- Responsive owner dashboard with eight department areas.
+- Local browser task queue, keyword-based routing, status summary and clear-task control.
+- Separate CRM and Website Supabase sign-in panels.
+- CRM and Website aggregate-only Edge Function connectors.
+- Browser-side allowlist validation before rendering aggregate metrics.
+- CRM finance aggregates remain restricted to authorized owner/admin users with AAL2.
+- Website metrics use the caller's JWT, active staff authorization and AAL2 checks.
+- Cloudflare Access is required for the private owner console.
 
-## Current capability
+## Live integration status verified 2026-11-30
 
-This first CEO component is a local, deterministic task planner. It routes an owner-written task to a department, assigns a risk label, stores a local JSON queue, and appends an audit event. It does not call an AI model, connect the dashboard to live Supabase data, send messages, make calls, modify customer records, or execute tasks.
+Supabase project status was checked through the connected management integration:
 
-## Requirements
+- CRM project `yzhtisfmlowkcvavgsxd`: `ACTIVE_HEALTHY`; `ai-hq-crm-metrics` is `ACTIVE`, version 1, JWT verification enabled.
+- Website project `fyndiedplgyiowqvkfsk`: `ACTIVE_HEALTHY`; `ai-hq-website-metrics` is `ACTIVE`, version 2, JWT verification enabled.
 
-- Python 3.10 or newer
-- No third-party Python packages
+An ACTIVE function status does not prove a successful browser sign-in or a correct CORS origin. Live account-level verification still requires an authorized CRM user and an authorized Website staff user with MFA. Never paste passwords or MFA codes into source control or chat.
 
-## Run
+## AI agent runtime status
+
+The eight departments are currently dashboard modules and task-routing destinations, not eight running autonomous agents. The local Ollama adapter in `model_client.py` is planning-only and restricts its endpoint to localhost. It does not execute business actions. Ollama availability and the configured model must be checked on the machine that will host the local runtime.
+
+Do not represent an agent as live until its runtime, model, credentials, department permissions, health check, audit events, timeouts, retry policy and approval gates have been implemented and tested.
+
+## Safety boundary
+
+- No service-role key is exposed in browser code.
+- No customer-level records are sent to an AI model.
+- No automated calls, SMS, email campaigns, payments, policy binding, commission updates or production database writes are enabled.
+- Production changes and regulated insurance actions require explicit human approval and tested controls.
+- Keep Cloudflare Access enabled.
+- Do not merge the draft development PR until the new Worker deployment and live browser checks are confirmed.
+
+## Local task planner
 
 From this directory:
 
 ```sh
 python orchestrator.py add "Review website SEO and prepare an improvement list"
 python orchestrator.py list
+python department_manager.py departments
+python department_manager.py report
+python model_client.py check
+python -m unittest discover -s tests -v
 ```
 
-Task data is written to `data/tasks.json` and `data/audit.jsonl` on the local machine. These files are excluded from Git.
-
-## Safety model
-
-- Routine requests are queued only; they are not executed.
-- Requests matching restricted actions are marked `awaiting_approval`.
-- Production, credentials, customer-data and schema-sensitive work is marked for review.
-- `execution_enabled` remains false for every task in this milestone.
-- Routing is keyword-based and deterministic, not AI reasoning.
-
-## Supabase data integration review
-
-Read the schema, RLS, aggregate baseline, security findings, and proposed safe integration boundary in [DATA-INTEGRATION-REVIEW.md](./DATA-INTEGRATION-REVIEW.md). Both existing Supabase projects were inspected read-only. No database changes or production deployments were made.
-
-## Aggregate data contracts
-
-The dependency-free [data_contracts.py](./data_contracts.py) module validates strict aggregate-only payloads for separate CRM and website sources. It rejects customer-level fields and treats failed or unconnected sources as unavailable rather than zero. See [AGGREGATE-DATA-CONTRACTS.md](./AGGREGATE-DATA-CONTRACTS.md).
-
-## Connector deployment candidates
-
-Two read-only Edge Function source files have been added but are NOT deployed and are NOT connected to the dashboard:
-
-- [CRM metrics connector instructions](./CRM-METRICS-CONNECTOR.md) — reads policy status columns using the caller's CRM JWT and existing CRM RLS.
-- [Website metrics connector instructions](./WEBSITE-METRICS-CONNECTOR.md) — reads inquiry, appointment and agent statuses using the caller's website JWT; existing RLS requires MFA assurance level `aal2` and an active staff role.
-
-Connector source paths are in the repository's `supabase/functions/` directory. The website function must be deployed to the WEBSITE Supabase project, while the CRM function belongs in the CRM project. Never use a service-role key for either endpoint. Exact dashboard origin configuration, staging deployment, MFA/RLS tests, and owner verification remain required before live use.
-
-## Current boundary
-
-No AI model is running and no automated business action is enabled. CRM and Website aggregate-only data connections are available when the authorized user session and access checks succeed. Outbound messaging, payments, production database writes and regulated insurance actions remain disabled pending separate reviewed authorization.
-
-## Browser connection layer
-
-The dashboard now includes separate CRM and website sign-in panels in `index.html`, with the client adapter in `connectors.js`. It embeds each project's public `sb_publishable_` key (designed for browser use) and still requires an authorized user's own login. Sessions persist only in the current browser tab using `sessionStorage`; passwords and MFA codes are cleared after sign-in and are not stored. Sessions are restored after a page refresh in the same tab. Website sign-in attempts an authenticator MFA challenge when the session is not already at `aal2`.
-
-The browser validates the connector response against the aggregate-only allowlist before rendering counts. The two projects remain separate. This layer is a client adapter only: it does not deploy the Edge Functions, configure CORS origins, or make the endpoints live. CRM and Website Edge Functions have been deployed and verified active in their respective Supabase projects. The dashboard is protected by Cloudflare Access; keep that access policy enabled. Verify the latest deployment and live browser behavior after each code change.
-
-## Security hardening and deployment gate
-
-A source-level review confirmed the CRM policy SELECT RLS condition is permission-gated and team-scoped. The CRM metrics connector now applies an additional owner/admin check before returning commission or retention aggregates; failure to verify admin status omits those metrics. Website metrics continue to rely on the website project's existing AAL2 + active staff-role RLS. Both connectors use caller JWTs and no service-role key.
-
-A Deno CI workflow now type-checks both Edge Function entrypoints. The Python workflow covers dashboard structure and data-contract checks. Neither CI workflow proves live Supabase behavior.
-
-**Deployment remains intentionally blocked** until the actual AI HQ hosting origin is known and can be configured as the exact `AI_HQ_ALLOWED_ORIGIN` secret in each Supabase project. The available Supabase integration can deploy functions but does not expose a secret-setting operation. Do not deploy with a wildcard or guessed origin. The CRM and website connector endpoints are not deployed; production databases and existing Edge Functions have not been changed by this AI HQ work.
+Task data is local to the machine and excluded from Git. Task routing is deterministic keyword matching, not AI reasoning.
