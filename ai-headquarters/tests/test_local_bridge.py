@@ -73,9 +73,12 @@ class LocalBridgeTests(unittest.TestCase):
             "steps": ["Review approved disclosures."],
             "approvals": ["Owner review"],
         }
-        fake_response = {"message": {"content": json.dumps(content)}}
-        with patch.object(model_client, "_post", return_value=fake_response):
+        wrong_department = {"message": {"content": json.dumps(content)}}
+        corrected_content = {**content, "department": "compliance"}
+        corrected_department = {"message": {"content": json.dumps(corrected_content)}}
+        with patch.object(model_client, "_post", side_effect=[wrong_department, corrected_department]) as mocked:
             plan = model_client.build_plan("Prepare a compliance checklist.", department="compliance")
+        self.assertEqual(mocked.call_count, 2)
         self.assertEqual(plan["department"], "compliance")
         self.assertFalse(plan["execution_enabled"])
 
