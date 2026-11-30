@@ -820,8 +820,10 @@ async function websiteRequestDetail(requestId){
    actionArea.innerHTML='<button class="btn" id="confirmSuggestedLead">Link this request to the suggested lead</button> <button class="btn secondary" id="rejectSuggestedLead">This is not the same person</button>';
    $("confirmSuggestedLead").onclick=()=>resolveWebsiteRequest(request,currentLead,"linked");
    $("rejectSuggestedLead").onclick=()=>resolveWebsiteRequest(request,null,"not_a_match");
- }else if(request.match_status==="new_lead_created"||request.match_status==="linked"){
+ }else if((request.match_status==="new_lead_created"||request.match_status==="linked")&&currentLead){
    actionArea.innerHTML='<div class="empty">This request is already linked to a CRM lead. The original lead record has not been overwritten.</div>';
+ }else if(request.match_status==="new_lead_created"||request.match_status==="linked"){
+   actionArea.innerHTML='<div class="empty">The previously linked CRM lead is no longer available. Search for a current lead and link this preserved request again.</div>';
  }else{
    actionArea.innerHTML='<div class="empty">No lead has been linked. Search for an existing lead and confirm the relationship after checking the details.</div>';
  }
