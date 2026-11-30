@@ -43,7 +43,7 @@ create table public.ai_hq_tasks (
   constraint ai_hq_tasks_plan_object
     check (jsonb_typeof(plan) = 'object' and pg_column_size(plan) <= 32768),
   constraint ai_hq_tasks_approval_status
-    check (approval_status in ('pending', 'approved', 'rejected', 'not_required')),
+    check (approval_status in ('pending', 'approved', 'rejected')),
   constraint ai_hq_tasks_new_tasks_require_approval
     check (approval_required = true),
   constraint ai_hq_tasks_execution_locked
@@ -264,11 +264,25 @@ language plpgsql
 set search_path = ''
 as $function$
 begin
-  if new.approval_required is distinct from old.approval_required
-     or new.approval_status is distinct from old.approval_status then
+  if new.id is distinct from old.id
+     or new.created_by is distinct from old.created_by
+     or new.created_at is distinct from old.created_at then
+    raise exception 'AI HQ task identity and creator fields are immutable';
+  end if;
+
+  if new.approval_required is distinct from old.approval_required then
+    raise exception 'AI HQ tasks always require human approval';
+  end if;
+
+  if new.approval_status is distinct from old.approval_status then
     if not (select public.can_crm('ai_hq', 'approve')) then
-      raise exception 'AI HQ approval permission is required for approval changes';
+      raise exception 'AI HQ approval permission is required for approval decisions';
     end if;
+  end if;
+
+  if new.status in ('in_progress', 'completed')
+     and new.approval_status is distinct from 'approved' then
+    raise exception 'AI HQ tasks must be approved before work starts or completes';
   end if;
 
   if new.execution_enabled is distinct from false then
