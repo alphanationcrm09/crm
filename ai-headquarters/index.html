@@ -252,7 +252,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>Shared local model · planning only</small></div><span class="tag">8 selectable roles · connection pending</span></div>
    <div class="approval"><div><strong>04 · Shared cloud task registry</strong><small>Requires separate secure storage design</small></div><span class="tag">Not provisioned</span></div>
   </article>
-  <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on local keyword routing</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
+  <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on the selected department role</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
   <article class="card"><div class="sectionhead"><h2>System health</h2><span>Current prototype</span></div><div class="approval"><div><strong>Dashboard interface</strong><small>Static frontend</small></div><span class="status ready">Available</span></div><div class="approval"><div><strong>Local AI model</strong><small id="aiModelDetail">Ollama runtime not connected</small></div><span class="status build" id="aiModelStatus">Not connected</span></div><div class="approval"><div><strong>Business databases</strong><small id="databaseDetail">Read-only aggregate connections</small></div><span class="status build" id="databaseStatus">Not connected</span></div></article>
  </aside>
 </section>
@@ -389,7 +389,11 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    addPlanList('Human approvals',result.approvals);
    const notice=document.createElement('small');notice.className='ai-plan-notice';notice.textContent='Planning only. No business action was executed.';
    planBox.append(notice);
-  }catch(error){planBox.textContent=error.message||'AI plan failed.';connected=false;setRuntimeState(false);setStatus('Connection lost · reconnect required','error');}
+  }catch(error){
+   planBox.textContent='Plan generation failed: '+(error.message||'Unknown local model error')+'. The local AI connection will be checked before changing its status.';
+   try{await api('/health');setStatus('Connected · plan generation needs review or retry','error');}
+   catch(_){connected=false;setRuntimeState(false);setStatus('Connection lost · reconnect required','error');}
+  }
  });
 })();
 </script>
