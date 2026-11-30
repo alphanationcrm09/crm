@@ -153,13 +153,7 @@ def _validate_marketing_plan(plan):
             # Strip unsupported percentage/number targets when no baseline exists.
             kpi = task['kpi']
             if any(char.isdigit() for char in kpi) or '%' in kpi or 'percent' in kpi.lower():
-                kpi = kpi.split(' by ')[0].strip()
-                kpi = kpi.split(' within ')[0].strip()
-                for verb in ('Increase ', 'Reduce ', 'Grow '):
-                    if kpi.startswith(verb):
-                        kpi = 'Track ' + kpi[len(verb):]
-                        break
-                task['kpi'] = kpi or 'Record baseline before setting target'
+                task['kpi'] = 'Record baseline before setting target'
 
     defaults = {
         'owner_decisions': [
