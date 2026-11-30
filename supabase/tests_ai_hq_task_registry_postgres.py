@@ -45,7 +45,7 @@ class RegistryRlsTests(unittest.TestCase):
             autocommit=True,
         ) as conn:
             conn.execute((ROOT / "tests_ai_hq_task_registry_bootstrap.sql").read_text(encoding="utf-8"))
-            conn.execute((ROOT / "migrations" / "20261130145955_ai_hq_shared_task_registry.sql").read_text(encoding="utf-8"))
+            conn.execute((ROOT / "AI-HQ-TASK-REGISTRY-MIGRATION.sql").read_text(encoding="utf-8"))
 
     def create_task(self, actor=OWNER, assigned_to=None, title=None):
         task_id = str(uuid.uuid4())
