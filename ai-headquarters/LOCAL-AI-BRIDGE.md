@@ -49,8 +49,8 @@ Do not send the token in chat, email, screenshots or source control. Do not shar
 ## Exposed endpoints
 
 - `GET /health` — configured model and installation status.
-- `GET /agents` — eight role profiles and execution-disabled status.
-- `POST /plan` — generate a plan for the AI CEO or a department.
+- `GET /agents` — eight role profiles, runtime type and execution-disabled status.
+- `POST /plan` — return the built-in validated CEO roadmap, or generate a department plan using local Ollama.
 
 There are no endpoints for customer records, CRM writes, calls, SMS, email, payments, policy binding, commission changes or production deployment.
 
@@ -64,7 +64,7 @@ The dashboard should display a plan and an explicit planning-only notice. This c
 
 ## Limitations
 
-- This is one shared local model for AI CEO and seven department roles, not eight separate models.
+- The AI CEO uses a built-in validated 30-day operating playbook; seven specialist roles share one local Ollama model.
 - The computer, Ollama and bridge must remain on while local AI is in use.
 - The task queue is browser-local and is not a shared cloud task registry.
 - All business, customer, compliance and financial actions remain human-approved.
