@@ -17,6 +17,9 @@ on:
     paths:
       - supabase/AI-HQ-TASK-REGISTRY-MIGRATION.sql
       - supabase/tests_ai_hq_task_registry.py
+      - supabase/tests_ai_hq_task_registry_bootstrap.sql
+      - supabase/tests_ai_hq_task_registry_postgres.py
+      - supabase/migrations/*.sql
       - .github/workflows/prepare-ai-hq-task-registry.yml
   workflow_dispatch:
 
