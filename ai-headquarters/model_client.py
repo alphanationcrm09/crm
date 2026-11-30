@@ -424,4 +424,3 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps(check_model(), indent=2))
 
-[executed on device: Bird (a3c06f5c-c92b-4d5d-aebd-5dc3ed35df51)]
