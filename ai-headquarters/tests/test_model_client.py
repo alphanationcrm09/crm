@@ -92,7 +92,7 @@ class ModelClientTests(unittest.TestCase):
             'task': 'Research high-intent buyer keywords',
             'owner': 'Marketing & Growth',
             'deliverable': 'Prioritized keyword map',
-            'kpi': 'Baseline keyword coverage',
+            'kpi': 'Increase inquiries by 20% within 2 weeks',
             'risk': 'Unverified search intent',
             'mitigation': 'Validate with buyer interviews',
         }
@@ -105,15 +105,19 @@ class ModelClientTests(unittest.TestCase):
             'summary': 'A buyer-focused plan with measured website and content work.',
             'department': 'Marketing & Growth',
             'weeks': weeks,
-            'owner_decisions': ['Approve buyer-page direction.'],
-            'missing_information': ['Current web analytics baseline.'],
-            'approvals': ['Owner review before publishing or outreach.'],
+            'owner_decisions': [],
+            'missing_information': [],
+            'approvals': [],
         }
         mocked.return_value = {'message': {'content': json.dumps(specialist)}}
         plan = client.build_plan('Review Alpha Nation marketing', department='marketing')
         self.assertEqual(plan['department'], 'marketing')
         self.assertEqual(len(plan['weeks']), 4)
         self.assertEqual(sum(len(week['tasks']) for week in plan['weeks']), 8)
+        self.assertEqual(plan['weeks'][0]['tasks'][0]['kpi'], 'Track inquiries')
+        self.assertTrue(plan['owner_decisions'])
+        self.assertTrue(plan['missing_information'])
+        self.assertTrue(plan['approvals'])
         self.assertFalse(plan['execution_enabled'])
         self.assertEqual(plan['source'], 'local_ollama')
         system_prompt = mocked.call_args.args[1]['messages'][0]['content']
