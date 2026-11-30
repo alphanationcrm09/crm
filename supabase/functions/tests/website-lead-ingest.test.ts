@@ -53,7 +53,7 @@ Deno.test("requires a valid two-letter state when supplied", () => {
 
 Deno.test("rejects stale HMAC timestamps", async () => {
   const raw = JSON.stringify(VALID);
-  const timestamp = "1796058000";
+  const timestamp = "1796057000";
   const signature = await sign(raw, timestamp);
   const valid = await verifyWebsiteSignature(raw, timestamp, signature, SECRET, Date.parse("2026-11-30T17:00:00Z"));
   if (valid) throw new Error("Stale signature timestamp was accepted.");
