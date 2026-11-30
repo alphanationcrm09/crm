@@ -102,8 +102,18 @@ create policy ai_hq_tasks_select
   using (
     (select public.can_crm('ai_hq', 'view'))
     or (select public.can_crm('ai_hq', 'edit'))
-    or created_by = (select auth.uid())
-    or assigned_to = (select auth.uid())
+    or (
+      exists (
+        select 1
+        from public.profiles p
+        where p.id = (select auth.uid())
+          and p.active = true
+      )
+      and (
+        created_by = (select auth.uid())
+        or assigned_to = (select auth.uid())
+      )
+    )
   );
 
 create policy ai_hq_tasks_insert
