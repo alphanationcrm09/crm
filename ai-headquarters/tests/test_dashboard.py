@@ -122,7 +122,7 @@ class DashboardTests(unittest.TestCase):
         for token in ("Overview", "Departments", "Activity log", "Tasks", "Reports", "Connections", "Local AI"):
             self.assertIn(token, shell)
         for role in ("ceo", "marketing", "acquisition", "operations", "finance", "technology", "customer_care", "compliance"):
-            self.assertIn('id: "' + role + '"', shell)
+            self.assertIn('id:"' + role + '"', shell)
         self.assertIn("No verified activity recorded", shell)
         self.assertIn("No task is counted as running or completed", shell)
         self.assertIn("100", shell)
