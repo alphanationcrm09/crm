@@ -131,6 +131,25 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 @keyframes pageIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.navbar{overflow-x:auto;padding:6px 0;gap:2px}.nav-link{white-space:nowrap;padding:9px 11px}.page-intro h1{font-size:27px}.page-surface{padding:16px}}
 
+
+/* Structured AI CEO roadmap presentation */
+#aiPlan{display:grid;gap:12px;line-height:1.55}
+.ai-plan-title{font-size:17px;color:var(--navy);line-height:1.3}
+.ai-plan-week{border:1px solid var(--line);border-radius:12px;padding:14px;background:#FAFBFD}
+.ai-plan-week h3{margin:0 0 5px;color:var(--navy);font-size:14px}
+.ai-plan-objective{margin:0 0 11px;color:var(--soft);font-size:12px}
+.ai-plan-tasks{display:grid;gap:8px}
+.ai-plan-task{border:1px solid #E5EAF0;border-radius:9px;padding:11px;background:#fff}
+.ai-plan-task>strong{display:block;margin:0 0 7px;color:var(--navy);font-size:12px}
+.ai-plan-task p{display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px;margin:4px 0;font-size:11px;color:var(--soft)}
+.ai-plan-task p span:first-child{font-weight:750;color:var(--navy)}
+.ai-plan-section{border-top:1px solid var(--line);padding-top:8px}
+.ai-plan-section h4{font-size:12px;margin:0 0 6px;color:var(--navy)}
+.ai-plan-section ul{margin:0;padding-left:19px}
+.ai-plan-section li{font-size:11px;margin:4px 0;color:var(--soft)}
+.ai-plan-notice{color:var(--muted)}
+@media(max-width:560px){.ai-plan-task p{grid-template-columns:1fr;gap:1px}}
+
 </style>
 </head>
 <body>
@@ -218,7 +237,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build" data-agent-status="customer_care">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">✓</div><div><h3>Compliance & QA</h3><p>Consent, DNC, licensing, disclosure and audit checks.</p><div class="status build" data-agent-status="compliance">Offline · awaiting local model</div></div></div>
   </div></article>
-  <article class="card command"><div class="sectionhead"><h2>Assign a task to an AI department</h2><span>Local task list only</span></div><p class="muted">Choose a role and enter a work request. The connected local model prepares a plan only; nothing is automatically executed. Tasks remain in this browser.</p><label for="agentSelect" class="muted">Department role</label><select id="agentSelect" style="width:100%;margin:7px 0 10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit"><option value="ceo">AI CEO · Company-wide planning</option><option value="marketing">Marketing & Growth</option><option value="acquisition">Sales & Acquisition</option><option value="operations">Operations</option><option value="finance">Finance</option><option value="technology">Technology</option><option value="customer_care">Customer Care</option><option value="compliance">Compliance & QA</option></select><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="500" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask selected role</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
+  <article class="card command"><div class="sectionhead"><h2>Assign a task to an AI department</h2><span>Local task list only</span></div><p class="muted">Choose a role and enter a work request. The connected local model prepares a plan only; nothing is automatically executed. Tasks remain in this browser.</p><label for="agentSelect" class="muted">Department role</label><select id="agentSelect" style="width:100%;margin:7px 0 10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit"><option value="ceo">AI CEO · Company-wide planning</option><option value="marketing">Marketing & Growth</option><option value="acquisition">Sales & Acquisition</option><option value="operations">Operations</option><option value="finance">Finance</option><option value="technology">Technology</option><option value="customer_care">Customer Care</option><option value="compliance">Compliance & QA</option></select><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="1600" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask selected role</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
  </div>
  <aside class="grid">
   <article class="card"><div class="sectionhead"><h2>Owner approvals</h2><span>Safety policy</span></div>
@@ -248,7 +267,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  function departmentFor(text){const s=text.toLowerCase();const map={technology:['website','code','github','cloudflare','deploy','bug','software','test'],marketing:['seo','marketing','content','social','keyword','campaign'],acquisition:['buyer','lead','prospect','appointment','inquiry'],operations:['crm','policy','agent','carrier','follow-up','follow up'],finance:['commission','payout','invoice','revenue','payment','chargeback','retention'],customer_care:['support','thank-you','thank you','reminder','customer message'],compliance:['consent','dnc','do not call','license','licensing','opt-out','opt out']};let best='operations',score=0;Object.entries(map).forEach(([dept,words])=>{const n=words.filter(w=>s.includes(w)).length;if(n>score){best=dept;score=n;}});return best;}
  function render(){ $('taskCount').textContent=tasks.length;const list=$('taskList');list.innerHTML='';if(!tasks.length){list.innerHTML='<div class="empty">No demo tasks yet. Add one above to test the task queue.</div>';}tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';const dot=document.createElement('span');dot.className='dot';const body=document.createElement('div');const title=document.createElement('strong');title.textContent=t.text;const meta=document.createElement('small');meta.textContent='Local demo task · Department: '+(t.department||'operations')+' · '+(t.status||'queued')+' · '+new Date(t.created).toLocaleString();body.append(title,meta);const remove=document.createElement('button');remove.className='secondary';remove.type='button';remove.textContent='Remove';remove.style.padding='5px 8px';remove.style.fontSize='10px';remove.addEventListener('click',()=>{tasks.splice(i,1);save();});row.append(dot,body,remove);list.append(row);});const queued=tasks.filter(t=>(t.status||'queued')==='queued').length;const completed=tasks.filter(t=>t.status==='completed').length;const activeDepts=new Set(tasks.map(t=>t.department||'operations'));$('reportTotal').textContent=tasks.length;$('reportQueued').textContent=queued;$('reportCompleted').textContent=completed;$('reportDepartments').textContent=activeDepts.size;}
  function save(){try{localStorage.setItem(key,JSON.stringify(tasks));}catch(_){}render();}
- $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole==='ceo'?departmentFor(text):selectedRole,status:'queued',created:new Date().toISOString()});save();});
+ $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole,status:'queued',created:new Date().toISOString()});save();});
  $('clearTasks').addEventListener('click',()=>{tasks=[];save();});
  render();
 })();
@@ -333,12 +352,43 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    const result=await api('/plan',{method:'POST',body:JSON.stringify({agent:selectedAgent,request})});
    planBox.replaceChildren();
    const role=document.createElement('small');role.textContent='Assigned role: '+(selectedProfile?.name||selectedAgent)+' · Model: '+result.model;
-   const title=document.createElement('strong');title.textContent=result.title;
+   const title=document.createElement('strong');title.className='ai-plan-title';title.textContent=result.title;
    const summary=document.createElement('p');summary.textContent=result.summary;
-   const list=document.createElement('ol');for(const step of result.steps){const li=document.createElement('li');li.textContent=step;list.append(li);}
-   const approvals=document.createElement('p');approvals.textContent=result.approvals.length?'Human review: '+result.approvals.join('; '):'No additional approvals identified by the model; owner review is still required.';
-   const notice=document.createElement('small');notice.textContent='Planning only. No business action was executed.';
-   planBox.append(role,title,summary,list,approvals,notice);
+   planBox.append(role,title,summary);
+   function addPlanList(heading,items){
+    if(!Array.isArray(items)||!items.length)return;
+    const section=document.createElement('section');section.className='ai-plan-section';
+    const h=document.createElement('h4');h.textContent=heading;section.append(h);
+    const list=document.createElement('ul');
+    for(const item of items){const li=document.createElement('li');li.textContent=item;list.append(li);}
+    section.append(list);planBox.append(section);
+   }
+   if(Array.isArray(result.weeks)){
+    for(const week of result.weeks){
+     const weekCard=document.createElement('section');weekCard.className='ai-plan-week';
+     const h=document.createElement('h3');h.textContent=week.label;weekCard.append(h);
+     const objective=document.createElement('p');objective.className='ai-plan-objective';objective.textContent=week.objective;weekCard.append(objective);
+     const tasks=document.createElement('div');tasks.className='ai-plan-tasks';
+     week.tasks.forEach((task,index)=>{
+      const card=document.createElement('article');card.className='ai-plan-task';
+      const taskTitle=document.createElement('strong');taskTitle.textContent=(index+1)+'. '+task.task;card.append(taskTitle);
+      for(const [label,value] of [['Owner',task.owner],['Deliverable',task.deliverable],['KPI',task.kpi],['Risk',task.risk],['Mitigation',task.mitigation]]){
+       const line=document.createElement('p');const key=document.createElement('span');key.textContent=label+': ';
+       const content=document.createElement('span');content.textContent=value;line.append(key,content);card.append(line);
+      }
+      tasks.append(card);
+     });
+     weekCard.append(tasks);planBox.append(weekCard);
+    }
+    addPlanList('Owner decisions',result.owner_decisions);
+    addPlanList('Information still needed',result.missing_information);
+   }else{
+    const list=document.createElement('ol');for(const step of (result.steps||[])){const li=document.createElement('li');li.textContent=step;list.append(li);}
+    planBox.append(list);
+   }
+   addPlanList('Human approvals',result.approvals);
+   const notice=document.createElement('small');notice.className='ai-plan-notice';notice.textContent='Planning only. No business action was executed.';
+   planBox.append(notice);
   }catch(error){planBox.textContent=error.message||'AI plan failed.';connected=false;setRuntimeState(false);setStatus('Connection lost · reconnect required','error');}
  });
 })();
