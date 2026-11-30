@@ -4,6 +4,32 @@
 
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated, service_role;
+grant usage on schema private to authenticated;
+
+-- Safe AI HQ permission check. Do not call the legacy can_crm() helper for
+-- nested ai_hq JSON because its fallback casts the whole JSON object to bool.
+create or replace function private.can_ai_hq(p_action text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.active = true
+      and (
+        p.role = 'Owner'
+        or coalesce((p.permissions -> 'ai_hq' ->> p_action)::boolean, false)
+      )
+  )
+$function$;
+
+revoke all on function private.can_ai_hq(text)
+  from public, anon, authenticated, service_role;
+grant execute on function private.can_ai_hq(text) to authenticated;
 
 create table public.ai_hq_tasks (
   id uuid primary key default gen_random_uuid(),
@@ -100,8 +126,8 @@ create policy ai_hq_tasks_select
   for select
   to authenticated
   using (
-    (select public.can_crm('ai_hq', 'view'))
-    or (select public.can_crm('ai_hq', 'edit'))
+    (select private.can_ai_hq('view'))
+    or (select private.can_ai_hq('edit'))
     or (
       exists (
         select 1
@@ -121,7 +147,7 @@ create policy ai_hq_tasks_insert
   for insert
   to authenticated
   with check (
-    (select public.can_crm('ai_hq', 'edit'))
+    (select private.can_ai_hq('edit'))
     and created_by = (select auth.uid())
     and approval_required = true
     and approval_status = 'pending'
@@ -132,9 +158,9 @@ create policy ai_hq_tasks_update
   on public.ai_hq_tasks
   for update
   to authenticated
-  using ((select public.can_crm('ai_hq', 'edit')))
+  using ((select private.can_ai_hq('edit')))
   with check (
-    (select public.can_crm('ai_hq', 'edit'))
+    (select private.can_ai_hq('edit'))
     and execution_enabled = false
   );
 
@@ -285,7 +311,7 @@ begin
   end if;
 
   if new.approval_status is distinct from old.approval_status then
-    if not (select public.can_crm('ai_hq', 'approve')) then
+    if not (select private.can_ai_hq('approve')) then
       raise exception 'AI HQ approval permission is required for approval decisions';
     end if;
   end if;
