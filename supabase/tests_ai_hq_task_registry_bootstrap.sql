@@ -45,6 +45,15 @@ insert into public.profiles (id, role, active, permissions) values
   ('00000000-0000-4000-8000-000000000006', 'Team', false, '{}'::jsonb),
   ('00000000-0000-4000-8000-000000000007', 'Admin', true, '{"ai_hq":{"approve":true,"edit":true}}'::jsonb);
 
+-- Mirror the CRM's existing "read own profile" privilege and RLS behavior.
+grant select on public.profiles to authenticated;
+alter table public.profiles enable row level security;
+create policy test_profiles_self_select
+  on public.profiles
+  for select
+  to authenticated
+  using (id = auth.uid());
+
 create or replace function public.can_crm(section text, action text default 'view')
 returns boolean
 language sql
