@@ -237,8 +237,34 @@ Deno.serve(async (request: Request) => {
     call_status: "New",
   };
 
+  // Idempotency is based only on the website submission UUID. A matching phone
+  // number is not proof that this submission was already processed.
+  const { data: existingSubmission, error: lookupError } = await db
+    .from("leads")
+    .select("id")
+    .eq("website_submission_id", submissionId)
+    .maybeSingle();
+  if (lookupError) {
+    console.error("Website lead intake idempotency lookup failed", { code: lookupError.code || "UNKNOWN" });
+    return fail("Lead could not be verified.", 503);
+  }
+  if (existingSubmission) return json({ ok: true, duplicate: true });
+
   const { error } = await db.from("leads").insert(row);
-  if (error?.code === "23505") return json({ ok: true, duplicate: true });
+  if (error?.code === "23505") {
+    // A concurrent retry of this exact submission is safe to acknowledge.
+    const { data: duplicateSubmission, error: duplicateLookupError } = await db
+      .from("leads")
+      .select("id")
+      .eq("website_submission_id", submissionId)
+      .maybeSingle();
+    if (!duplicateLookupError && duplicateSubmission) return json({ ok: true, duplicate: true });
+
+    // A different lead already owns this phone number (or another unique key).
+    // Never report that as a successful CRM sync.
+    console.error("Website lead intake unique conflict", { code: error.code, constraint: error.constraint || "UNKNOWN" });
+    return json({ ok: false, error: "LEAD_UNIQUE_CONFLICT" }, 409);
+  }
   if (error) {
     // Do not log the payload or customer details.
     console.error("Website lead intake insert failed", { code: error.code || "UNKNOWN" });
