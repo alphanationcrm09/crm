@@ -68,16 +68,10 @@
       kicker.className = "hq-sidebar-kicker";
       kicker.textContent = group;
       navGroups.append(kicker);
+      currentNav = document.createElement("div");
+      currentNav.className = "hq-sidebar-nav";
+      navGroups.append(currentNav);
       currentGroup = group;
-    }
-    if (!currentNav) {
-      currentNav = document.createElement("div");
-      currentNav.className = "hq-sidebar-nav";
-      navGroups.append(currentNav);
-    } else if (group !== currentGroup) {
-      currentNav = document.createElement("div");
-      currentNav.className = "hq-sidebar-nav";
-      navGroups.append(currentNav);
     }
     const button = document.createElement("button");
     button.type = "button";
@@ -266,7 +260,7 @@
   deptData.forEach(createDepartmentPage);
   buildConnections();
 
-  container.replaceChildren(...pageIds.map(key=>pages[key]).filter(Boolean));
+  container.replaceChildren(...pageIds.map(key=>pages[key]).filter(Boolean), ...deptData.map(dept=>pages["dept-"+dept.id]));
   const legacyTop=document.createElement("div");legacyTop.className="hq-hidden-control";
   if(clearButton)legacyTop.append(clearButton);
   content.append(topbar,container);
