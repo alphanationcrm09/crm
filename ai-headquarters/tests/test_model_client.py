@@ -46,7 +46,7 @@ class ModelClientTests(unittest.TestCase):
         settings_mock.assert_not_called()
 
     def test_ceo_tasks_include_all_required_fields_and_compact_values(self):
-        plan = client.build_plan('Prioritize direct buyers and approved policies', department='ceo')
+        plan = client.build_plan('Build organic customer acquisition across current campaigns', department='ceo')
         required = ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation')
         for week in plan['weeks']:
             self.assertEqual(len(week['tasks']), 5)
@@ -66,9 +66,11 @@ class ModelClientTests(unittest.TestCase):
         self.assertTrue(plan['owner_decisions'])
         self.assertTrue(plan['approvals'])
         text = json.dumps(plan).lower()
-        self.assertIn('direct-buyer', text)
-        self.assertIn('twelve-agent', text)
+        self.assertIn('100 qualified leads per month', text)
+        self.assertIn('30-40%', text)
+        self.assertIn('campaign', text)
         self.assertIn('baseline', text)
+        self.assertNotIn('buyer', text)
         self.assertFalse(plan['execution_enabled'])
 
     def test_ceo_validator_rejects_incomplete_roadmap(self):
@@ -96,11 +98,17 @@ class ModelClientTests(unittest.TestCase):
             'approvals': ['Owner review before publishing changes.'],
         }
         mocked.return_value = {'message': {'content': json.dumps(specialist)}}
-        plan = client.build_plan('Review Alpha Nation SEO', department='marketing')
+        plan = client.build_plan('Improve organic customer acquisition for all Alpha Nation campaigns', department='marketing')
         self.assertEqual(plan['department'], 'marketing')
         self.assertEqual(len(plan['steps']), 2)
         self.assertFalse(plan['execution_enabled'])
         self.assertEqual(plan['source'], 'local_ollama')
+        system_prompt = mocked.call_args.args[1]['messages'][0]['content'].lower()
+        for campaign in ('final expense', 'aca', 'medicare', 'auto insurance', 'home insurance', 'mortgage protection', 'solar', 'debt settlement'):
+            self.assertIn(campaign, system_prompt)
+        self.assertIn('consumer customer acquisition', system_prompt)
+        self.assertNotIn('direct buyer acquisition', system_prompt)
+        self.assertIn('100 qualified leads per month', system_prompt)
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
