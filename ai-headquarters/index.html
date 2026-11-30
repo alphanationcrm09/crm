@@ -311,7 +311,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const setStatus=(message,kind='muted')=>{status.textContent=message;status.dataset.kind=kind;};
  function setRuntimeState(isConnected, model=''){
   roleCount.textContent=isConnected?'8 / 8':'0 / 8';
-  roleNote.textContent=isConnected?'CEO playbook plus seven specialist roles on one shared local model':'Local model offline · roles cannot generate plans';
+  roleNote.textContent=isConnected?'CEO uses the built-in playbook; seven specialists use one shared local model':'Local model offline · roles cannot generate plans';
   document.querySelectorAll('[data-agent-status]').forEach(node=>{
    node.textContent=isConnected?'Ready · planning only':(node.dataset.agentStatus==='ceo'?'Ready · built-in playbook':'Offline · awaiting local model');
    node.className=isConnected?'status ready':'status build';
