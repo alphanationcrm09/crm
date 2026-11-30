@@ -92,6 +92,38 @@ def _validate_ceo_plan(plan):
     _validate_string_list(plan, 'approvals', 0, 5)
     return plan
 
+def _validate_marketing_plan(plan):
+    """Require a four-week, department-owned marketing plan with concrete measures."""
+    weeks = plan.get('weeks')
+    if not isinstance(weeks, list) or len(weeks) != 4:
+        raise ModelResponseError('Marketing & Growth must return exactly four weekly sections.')
+    required_week = ('label', 'objective', 'tasks')
+    required_task = ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation')
+    allowed_owners = {
+        'Owner/CEO', 'Marketing & Growth', 'Sales & Acquisition',
+        'Technology', 'Compliance & QA', 'Operations', 'Finance/Admin', 'Customer Care'
+    }
+    for index, week in enumerate(weeks, start=1):
+        if not isinstance(week, dict) or any(not _is_text(week.get(key)) for key in required_week[:2]):
+            raise ModelResponseError('Marketing week ' + str(index) + ' is missing its label or objective.')
+        tasks = week.get('tasks')
+        if not isinstance(tasks, list) or len(tasks) != 3:
+            raise ModelResponseError('Marketing week ' + str(index) + ' must contain exactly three tasks.')
+        for task_index, task in enumerate(tasks, start=1):
+            if not isinstance(task, dict) or any(not _is_text(task.get(key)) for key in required_task):
+                raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is missing a required field.')
+            if task['owner'] not in allowed_owners:
+                raise ModelResponseError('Marketing tasks must use a real Alpha Nation department or owner role.')
+            word_limits = {'task': 9, 'owner': 3, 'deliverable': 6, 'kpi': 7, 'risk': 5, 'mitigation': 6}
+            for field, limit in word_limits.items():
+                if len(task[field].split()) > limit:
+                    raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' field ' + field + ' must be ' + str(limit) + ' words or fewer.')
+    _validate_string_list(plan, 'owner_decisions', 0, 5)
+    _validate_string_list(plan, 'missing_information', 0, 5)
+    _validate_string_list(plan, 'approvals', 0, 5)
+    return plan
+
+
 def _parse_plan_result(result, department, model):
     try:
         plan = json.loads(result['message']['content'])
@@ -107,6 +139,8 @@ def _parse_plan_result(result, department, model):
         raise ModelResponseError('The model plan is missing a summary.')
     if department == 'ceo':
         _validate_ceo_plan(plan)
+    elif department == 'marketing':
+        _validate_marketing_plan(plan)
     else:
         steps = plan.get('steps')
         if not isinstance(steps, list) or not 1 <= len(steps) <= 6 or not all(_is_text(item) for item in steps):
@@ -256,6 +290,30 @@ def build_plan(owner_request, department='ceo'):
             'Owner request: ' + owner_request
         )
         required_shape = 'exactly four weeks, exactly five tasks per week, and all six task fields'
+    elif department == 'marketing':
+        system = (
+            'You are the Marketing & Growth Director for Alpha Nation, a Pakistan-based BPO serving US insurance buyers, with Final Expense as its primary campaign. '
+            'Your assignment is B2B marketing to acquire direct US insurance buyers and agency relationships, not consumer policyholder lead generation. '
+            'The company already has a consumer-facing insurance lead-generation website and a separate CRM. Do not replace or confuse its consumer quote journey with a B2B buyer-acquisition journey. Recommend a separate buyer-focused page or path for agency inquiries when appropriate. '
+            'The 12-agent call center is planned, not confirmed as operating. Do not invent staff, clients, case studies, sales results, conversion rates, marketing budgets, rankings, traffic or customer testimonials. '
+            'Marketing work must cover buyer positioning, SEO, the website, LinkedIn, useful B2B content and measurement. Do not recommend paid advertising or subscriptions without a known budget and explicit owner approval. '
+            'Use only real Alpha Nation functional roles as owners: Owner/CEO, Marketing & Growth, Sales & Acquisition, Technology, Compliance & QA, Operations, Finance/Admin or Customer Care. Never invent employee names or teams such as a content team or SEO department. '
+            'Return an actionable 30-day plan with exactly four weekly sections and exactly three tasks per week. Each week must have a label, an objective and a tasks array. Each task must have exactly six non-empty string fields: task, owner, deliverable, kpi, risk, mitigation. Keep task <=9 words, owner <=3, deliverable <=6, kpi <=7, risk <=5 and mitigation <=6 words. Use concise phrases. '
+            'Week 1: define ideal direct-buyer segments and evidence-based positioning; audit the existing site and identify a separate B2B inquiry path; establish SEO and web analytics baselines. '
+            'Week 2: prepare buyer-focused page structure and copy; create a buyer capability profile using only verifiable proof; map high-intent SEO topics and a content calendar. '
+            'Week 3: prepare LinkedIn buyer research and outreach drafts without sending them; draft useful B2B content; prepare website and SEO changes for review without publishing. '
+            'Week 4: define conversion tracking and a measurement report; review draft assets with Sales, Technology and Compliance; prioritize the next marketing sprint based on measured gaps. '
+            'KPIs must be measurable without fabricated targets: record baseline, page events, qualified buyer inquiries, target-account coverage, content approvals or tracked conversion rate. If tracking is unavailable, say it must be implemented first. '
+            'Do not publish content, alter the live website, send LinkedIn messages, contact prospects, buy ads or spend money. Everything is a proposal for human review. Identify missing inputs and owner decisions. '
+            'Return ONLY valid JSON with keys title, summary, department, weeks, owner_decisions, missing_information, approvals. department must be exactly "marketing". Do not include markdown or extra keys.'
+        )
+        user_prompt = (
+            'Prepare a practical 30-day B2B marketing strategy for Alpha Nation. Prioritize direct US Final Expense buyers and agency trust. '
+            'Include SEO, separate buyer-focused website inquiries, LinkedIn strategy, content marketing and buyer positioning. '
+            'For each task include action, responsible Alpha Nation role, deliverable, KPI, risk and mitigation. Do not execute anything. '
+            'Owner request: ' + owner_request
+        )
+        required_shape = 'exactly four weeks, exactly three tasks per week, and all six task fields'
     else:
         system = (
             'You are Alpha Nation\'s operational planning assistant for a Pakistan-based BPO. '
@@ -291,7 +349,7 @@ def build_plan(owner_request, department='ceo'):
                 {'role': 'system', 'content': system + retry_note},
                 {'role': 'user', 'content': user_prompt},
             ],
-            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 1600, 'top_p': 0.85},
+            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 2200 if department == 'marketing' else 1600, 'top_p': 0.85},
         })
         try:
             return _parse_plan_result(result, department, model)
@@ -305,3 +363,5 @@ if __name__ == '__main__':
     parser.add_argument('command', choices=['check'])
     args = parser.parse_args()
     print(json.dumps(check_model(), indent=2))
+
+[executed on device: Bird (a3c06f5c-c92b-4d5d-aebd-5dc3ed35df51)]
