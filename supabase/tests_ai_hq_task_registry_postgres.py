@@ -113,8 +113,11 @@ class RegistryRlsTests(unittest.TestCase):
                 conn.execute(
                     "insert into public.ai_hq_tasks (title, department) values ('Denied', 'operations')"
                 )
-            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
-                conn.execute("update public.ai_hq_tasks set priority='high' where id=%s", (task_id,))
+            changed = conn.execute(
+                "update public.ai_hq_tasks set priority='high' where id=%s returning id",
+                (task_id,),
+            ).fetchone()
+            self.assertIsNone(changed, "RLS must filter updates by view-only staff")
 
     def test_edit_admin_cannot_approve_without_approve_permission(self):
         task_id = self.create_task()
