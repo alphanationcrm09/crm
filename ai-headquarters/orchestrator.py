@@ -19,14 +19,14 @@ AUDIT = DATA / 'audit.jsonl'
 DEPARTMENTS = {
     'technology': ['website', 'code', 'github', 'cloudflare', 'deploy', 'bug', 'software', 'test'],
     'marketing': ['seo', 'marketing', 'content', 'social', 'google', 'keyword', 'campaign'],
-    'acquisition': ['buyer', 'lead', 'prospect', 'appointment', 'inquiry', 'customer acquisition'],
+    'acquisition': ['lead', 'customer', 'appointment', 'inquiry', 'customer acquisition', 'qualified'],
     'operations': ['crm', 'policy', 'agent', 'carrier', 'follow-up', 'follow up', 'operations'],
     'finance': ['commission', 'payout', 'invoice', 'revenue', 'payment', 'chargeback', 'retention'],
     'customer_care': ['support', 'thank-you', 'thank you', 'reminder', 'customer message'],
     'compliance': ['consent', 'dnc', 'do not call', 'license', 'licensing', 'opt-out', 'opt out'],
 }
 RESTRICTED_TERMS = [
-    'send campaign', 'send sms', 'send email', 'place call', 'make call',
+    'send campaign', 'send sms', 'send email', 'place call', 'make call', 'publish article', 'publish content', 'publish post', 'publish website',
     'pay ', 'issue payment', 'transfer money', 'delete customer', 'delete record',
     'change production database', 'publish campaign', 'bind policy',
 ]

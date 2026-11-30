@@ -14,7 +14,9 @@ spec.loader.exec_module(bridge)
 
 class LocalBridgeTests(unittest.TestCase):
     def test_server_binds_only_to_loopback(self):
-        self.assertIn('("127.0.0.1", 8765)', inspect.getsource(bridge.main))
+        source = inspect.getsource(bridge.main)
+        self.assertIn('ThreadingHTTPServer(("127.0.0.1", args.port)', source)
+        self.assertIn('os.environ.get("ALPHA_HQ_BRIDGE_PORT", "8765")', source)
 
     def test_origin_and_token_are_both_required(self):
         handler = object.__new__(bridge.Handler)

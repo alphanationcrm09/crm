@@ -66,8 +66,8 @@ class ModelClientTests(unittest.TestCase):
         self.assertTrue(plan['owner_decisions'])
         self.assertTrue(plan['approvals'])
         text = json.dumps(plan).lower()
-        self.assertIn('direct-buyer', text)
-        self.assertIn('twelve-agent', text)
+        self.assertIn('consumer', text)
+        self.assertIn('100 lead', text)
         self.assertIn('baseline', text)
         self.assertFalse(plan['execution_enabled'])
 
