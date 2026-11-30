@@ -49,6 +49,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("function setRuntimeState(isConnected, model='')", self.html)
         self.assertIn("data.agents.length!==8", self.html)
         self.assertIn("CEO uses the built-in playbook; seven specialists use one shared local model", self.html)
+        self.assertIn("seven specialist roles; CEO playbook built in", self.html)
         self.assertIn("HQ CEO Playbook", self.html)
         self.assertIn("agent:selectedAgent", self.html)
 
