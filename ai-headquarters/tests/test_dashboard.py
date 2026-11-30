@@ -69,12 +69,26 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('reportTotal', self.html)
         self.assertIn('reportDepartments', self.html)
 
-    def test_prototype_discloses_runtime_is_not_active_and_connections_are_dynamic(self):
-        self.assertIn("These read-only integrations are separate from the local AI runtime.", self.html)
-        self.assertIn('id="connectionSummary"', self.html)
-        self.assertIn('id="connectedSystems"', self.html)
-        self.assertIn('alpha-hq-connection-state', self.html)
-        self.assertNotIn("Not connected to live systems", self.html)
+    def test_business_connections_and_local_ai_have_separate_pages(self):
+        for page in ('page-dashboard', 'page-crm', 'page-website', 'page-connections', 'page-local-ai'):
+            self.assertIn('id="' + page + '"', self.html)
+        self.assertIn('move(\'integration-panel\',\'connections\')', self.html)
+        self.assertIn('move(\'localAiPanel\',\'local-ai\')', self.html)
+        self.assertIn('data-page="local-ai"', self.html)
+
+    def test_overview_does_not_contain_connection_or_local_runtime_panels(self):
+        self.assertIn("const stats=document.querySelector('.stats');if(stats)pages.dashboard.append(stats);", self.html)
+        self.assertIn("const main=document.querySelector('.grid.main');if(main)pages.dashboard.append(main);", self.html)
+
+
+    def test_ceo_tasks_keep_the_selected_ceo_role(self):
+        self.assertIn("tasks.unshift({text,department:selectedRole,status:'queued'", self.html)
+        self.assertNotIn("department:selectedRole==='ceo'?departmentFor(text):selectedRole", self.html)
+
+    def test_ceo_roadmap_is_rendered_as_structured_weeks(self):
+        for token in ("Array.isArray(result.weeks)", "week.tasks", "task.owner", "task.deliverable", "task.kpi", "task.risk", "task.mitigation", "Information still needed"):
+            self.assertIn(token, self.html)
+        self.assertIn('maxlength="1600"', self.html)
 
     def test_tasks_are_local_only(self):
         self.assertIn("localStorage", self.html)
