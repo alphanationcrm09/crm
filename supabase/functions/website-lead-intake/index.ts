@@ -263,9 +263,30 @@ Deno.serve(async (request: Request) => {
     return fail("Website request could not be verified.", 503);
   }
   if (existingRequest) {
+    let matchStatus = existingRequest.match_status;
+    let linkedLeadId = existingRequest.linked_lead_id;
+    // Repair the rare case where the lead insert succeeded but the request-link update failed.
+    if (!linkedLeadId && matchStatus === "unmatched") {
+      const { data: recoveredLead, error: recoveryError } = await db
+        .from("leads")
+        .select("id")
+        .eq("website_submission_id", submissionId)
+        .maybeSingle();
+      if (!recoveryError && recoveredLead) {
+        const { error: recoveryUpdateError } = await db.from("website_requests").update({
+          match_status: "new_lead_created",
+          linked_lead_id: recoveredLead.id,
+          updated_at: new Date().toISOString(),
+        }).eq("id", existingRequest.id);
+        if (!recoveryUpdateError) {
+          matchStatus = "new_lead_created";
+          linkedLeadId = recoveredLead.id;
+        }
+      }
+    }
     return json({
       ok: true, duplicate: true, request_received: true,
-      match_status: existingRequest.match_status, linked_lead_id: existingRequest.linked_lead_id,
+      match_status: matchStatus, linked_lead_id: linkedLeadId,
     });
   }
 
