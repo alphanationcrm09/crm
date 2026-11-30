@@ -29,6 +29,7 @@ class LocalWorkerTests(unittest.TestCase):
             report_fn=fake_write,
             clock=lambda: self.now,
         )
+        self.addCleanup(self.worker.close)
 
     def test_first_run_is_due_and_writes_real_report_metadata(self):
         self.assertTrue(self.worker.is_due())
