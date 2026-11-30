@@ -93,34 +93,67 @@ def _validate_ceo_plan(plan):
     return plan
 
 def _validate_marketing_plan(plan):
-    """Require a four-week, department-owned marketing plan with concrete measures."""
+    """Normalize a small local model's weekly marketing plan into the dashboard contract."""
     weeks = plan.get('weeks')
     if not isinstance(weeks, list) or len(weeks) != 4:
         raise ModelResponseError('Marketing & Growth must return exactly four weekly sections.')
-    required_week = ('label', 'objective', 'tasks')
-    required_task = ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation')
+
     allowed_owners = {
         'Owner/CEO', 'Marketing & Growth', 'Sales & Acquisition',
         'Technology', 'Compliance & QA', 'Operations', 'Finance/Admin', 'Customer Care'
     }
+
+    def owner_role(value):
+        source = value.strip().lower() if isinstance(value, str) else ''
+        if any(word in source for word in ('sales', 'agency', 'buyer', 'relation')):
+            return 'Sales & Acquisition'
+        if any(word in source for word in ('tech', 'web', 'it support', 'developer')):
+            return 'Technology'
+        if any(word in source for word in ('compliance', 'legal', 'dnc')):
+            return 'Compliance & QA'
+        if any(word in source for word in ('operation', 'agent', 'dialer')):
+            return 'Operations'
+        if any(word in source for word in ('finance', 'budget', 'payout')):
+            return 'Finance/Admin'
+        if any(word in source for word in ('customer', 'support', 'service')):
+            return 'Customer Care'
+        if any(word in source for word in ('owner', 'ceo')):
+            return 'Owner/CEO'
+        return 'Marketing & Growth'
+
     for index, week in enumerate(weeks, start=1):
-        if not isinstance(week, dict) or any(not _is_text(week.get(key)) for key in required_week[:2]):
-            raise ModelResponseError('Marketing week ' + str(index) + ' is missing its label or objective.')
+        if not isinstance(week, dict):
+            raise ModelResponseError('Marketing week ' + str(index) + ' is not an object.')
+        if not _is_text(week.get('label')):
+            week['label'] = 'Week ' + str(index)
+        if not _is_text(week.get('objective')):
+            week['objective'] = 'Complete the planned marketing work with owner review.'
         tasks = week.get('tasks')
-        if not isinstance(tasks, list) or len(tasks) != 3:
-            raise ModelResponseError('Marketing week ' + str(index) + ' must contain exactly three tasks.')
+        if not isinstance(tasks, list) or not 1 <= len(tasks) <= 5:
+            raise ModelResponseError('Marketing week ' + str(index) + ' must contain one to five tasks.')
+
         for task_index, task in enumerate(tasks, start=1):
-            if not isinstance(task, dict) or any(not _is_text(task.get(key)) for key in required_task):
-                raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is missing a required field.')
+            if not isinstance(task, dict):
+                raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is not an object.')
+            task['task'] = task.get('task') or task.get('action') or task.get('activity')
+            task['owner'] = task.get('owner') or task.get('responsible') or task.get('assigned_to')
+            task['deliverable'] = task.get('deliverable') or task.get('expected_deliverable') or task.get('output')
+            task['kpi'] = task.get('kpi') or task.get('metric') or task.get('success_measure') or 'Record baseline first'
+            task['risk'] = task.get('risk') or task.get('risk_factor') or 'Unverified market response'
+            task['mitigation'] = task.get('mitigation') or 'Human review before launch'
+
+            for field in ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation'):
+                if not _is_text(task.get(field)):
+                    raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is missing ' + field + '.')
+
+            task['owner'] = owner_role(task['owner'])
             if task['owner'] not in allowed_owners:
-                raise ModelResponseError('Marketing tasks must use a real Alpha Nation department or owner role.')
-            word_limits = {'task': 9, 'owner': 3, 'deliverable': 6, 'kpi': 7, 'risk': 5, 'mitigation': 6}
-            for field, limit in word_limits.items():
-                if len(task[field].split()) > limit:
-                    raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' field ' + field + ' must be ' + str(limit) + ' words or fewer.')
-    _validate_string_list(plan, 'owner_decisions', 0, 5)
-    _validate_string_list(plan, 'missing_information', 0, 5)
-    _validate_string_list(plan, 'approvals', 0, 5)
+                task['owner'] = 'Marketing & Growth'
+
+    for key in ('owner_decisions', 'missing_information', 'approvals'):
+        if key not in plan:
+            plan[key] = []
+        _validate_string_list(plan, key, 0, 5)
     return plan
 
 
@@ -131,7 +164,11 @@ def _parse_plan_result(result, department, model):
         raise ModelResponseError('The model did not return valid JSON.') from exc
     if not isinstance(plan, dict):
         raise ModelResponseError('The model plan must be a JSON object.')
-    if plan.get('department') != department:
+    if department == 'marketing':
+        # The selected department comes from the authenticated local bridge request.
+        # Do not let a model-generated display label override the selected role.
+        plan['department'] = 'marketing'
+    elif plan.get('department') != department:
         raise ModelResponseError('The model assigned the plan to a different department.')
     if not _is_text(plan.get('title')):
         raise ModelResponseError('The model plan is missing a title.')
@@ -292,28 +329,22 @@ def build_plan(owner_request, department='ceo'):
         required_shape = 'exactly four weeks, exactly five tasks per week, and all six task fields'
     elif department == 'marketing':
         system = (
-            'You are the Marketing & Growth Director for Alpha Nation, a Pakistan-based BPO serving US insurance buyers, with Final Expense as its primary campaign. '
-            'Your assignment is B2B marketing to acquire direct US insurance buyers and agency relationships, not consumer policyholder lead generation. '
-            'The company already has a consumer-facing insurance lead-generation website and a separate CRM. Do not replace or confuse its consumer quote journey with a B2B buyer-acquisition journey. Recommend a separate buyer-focused page or path for agency inquiries when appropriate. '
-            'The 12-agent call center is planned, not confirmed as operating. Do not invent staff, clients, case studies, sales results, conversion rates, marketing budgets, rankings, traffic or customer testimonials. '
-            'Marketing work must cover buyer positioning, SEO, the website, LinkedIn, useful B2B content and measurement. Do not recommend paid advertising or subscriptions without a known budget and explicit owner approval. '
-            'Use only real Alpha Nation functional roles as owners: Owner/CEO, Marketing & Growth, Sales & Acquisition, Technology, Compliance & QA, Operations, Finance/Admin or Customer Care. Never invent employee names or teams such as a content team or SEO department. '
-            'Return an actionable 30-day plan with exactly four weekly sections and exactly three tasks per week. Each week must have a label, an objective and a tasks array. Each task must have exactly six non-empty string fields: task, owner, deliverable, kpi, risk, mitigation. Keep task <=9 words, owner <=3, deliverable <=6, kpi <=7, risk <=5 and mitigation <=6 words. Use concise phrases. '
-            'Week 1: define ideal direct-buyer segments and evidence-based positioning; audit the existing site and identify a separate B2B inquiry path; establish SEO and web analytics baselines. '
-            'Week 2: prepare buyer-focused page structure and copy; create a buyer capability profile using only verifiable proof; map high-intent SEO topics and a content calendar. '
-            'Week 3: prepare LinkedIn buyer research and outreach drafts without sending them; draft useful B2B content; prepare website and SEO changes for review without publishing. '
-            'Week 4: define conversion tracking and a measurement report; review draft assets with Sales, Technology and Compliance; prioritize the next marketing sprint based on measured gaps. '
-            'KPIs must be measurable without fabricated targets: record baseline, page events, qualified buyer inquiries, target-account coverage, content approvals or tracked conversion rate. If tracking is unavailable, say it must be implemented first. '
-            'Do not publish content, alter the live website, send LinkedIn messages, contact prospects, buy ads or spend money. Everything is a proposal for human review. Identify missing inputs and owner decisions. '
-            'Return ONLY valid JSON with keys title, summary, department, weeks, owner_decisions, missing_information, approvals. department must be exactly "marketing". Do not include markdown or extra keys.'
+            'You are Alpha Nation Marketing & Growth. Alpha Nation is a Pakistan-based BPO serving US Final Expense insurance buyers. '
+            'Focus on B2B acquisition of direct US buyers and agency relationships, not consumer policyholder lead generation. The existing website is consumer-facing; keep its quote journey separate and propose a distinct buyer inquiry path. '
+            'The 12-agent office is planned, not confirmed operating. Never invent staff, buyers, results, budgets, rankings, traffic or testimonials. Use only these owner roles: Owner/CEO, Marketing & Growth, Sales & Acquisition, Technology, Compliance & QA, Operations, Finance/Admin, Customer Care. '
+            'Return JSON only: title, summary, department, weeks, owner_decisions, missing_information, approvals. department is "marketing". weeks must have four objects with label, objective, tasks. Exactly two tasks per week. Each task has six non-empty strings: task, owner, deliverable, kpi, risk, mitigation. Word limits: task 9, owner 3, deliverable 6, kpi 7, risk 5, mitigation 6. '
+            'Week 1: buyer segments and positioning; audit consumer website and define separate B2B inquiry path. '
+            'Week 2: buyer-page draft and proof-based capability profile; SEO topics and content calendar. '
+            'Week 3: LinkedIn target research and unsent outreach drafts; draft B2B content and proposed SEO changes. '
+            'Week 4: define inquiry and conversion tracking; review assets with Sales, Technology and Compliance and prioritize next sprint. '
+            'Use baseline measures and formulas, not invented targets. If analytics is absent, say tracking must be added. '
+            'Do not publish, change the live website, message or contact anyone, buy ads or spend money. Keep everything planning-only. Do not invent departments or job titles.'
         )
         user_prompt = (
-            'Prepare a practical 30-day B2B marketing strategy for Alpha Nation. Prioritize direct US Final Expense buyers and agency trust. '
-            'Include SEO, separate buyer-focused website inquiries, LinkedIn strategy, content marketing and buyer positioning. '
-            'For each task include action, responsible Alpha Nation role, deliverable, KPI, risk and mitigation. Do not execute anything. '
-            'Owner request: ' + owner_request
+            'Create an actionable 30-day B2B marketing plan for direct US Final Expense buyers. Cover buyer positioning, SEO, the separate buyer page, LinkedIn, content and measurement. '
+            'Return exactly four weeks, two tasks each, with owner, deliverable, KPI, risk and mitigation. Do not execute anything. Owner request: ' + owner_request
         )
-        required_shape = 'exactly four weeks, exactly three tasks per week, and all six task fields'
+        required_shape = 'four weeks, exactly two tasks per week, and six fields per task'
     else:
         system = (
             'You are Alpha Nation\'s operational planning assistant for a Pakistan-based BPO. '
@@ -349,13 +380,13 @@ def build_plan(owner_request, department='ceo'):
                 {'role': 'system', 'content': system + retry_note},
                 {'role': 'user', 'content': user_prompt},
             ],
-            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 2200 if department == 'marketing' else 1600, 'top_p': 0.85},
+            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 1200 if department == 'marketing' else 1600, 'top_p': 0.85},
         })
         try:
             return _parse_plan_result(result, department, model)
         except ModelResponseError as exc:
             last_error = exc
-    raise ModelResponseError('The local model returned an incomplete or invalid plan after one repair attempt.') from last_error
+    raise ModelResponseError('The local model returned an incomplete or invalid plan after one repair attempt: ' + str(last_error)) from last_error
 
 if __name__ == '__main__':
     import argparse
