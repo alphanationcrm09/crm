@@ -117,6 +117,85 @@ def _parse_plan_result(result, department, model):
     plan['source'] = 'local_ollama'
     return plan
 
+def _build_ceo_playbook():
+    """Return a validated, data-honest CEO roadmap without expensive long-form inference."""
+    raw = {
+        'title': 'Alpha Nation | 30-Day Execution Roadmap',
+        'summary': 'A four-week operating plan prioritizing direct US buyers, transfer quality, cash visibility and compliant call-center readiness. No sales, budget or staffing figures were supplied, so KPIs use verified baselines and ratios rather than invented targets.',
+        'department': 'ceo',
+        'weeks': [
+            {
+                'label': 'Week 1 · Days 1-7',
+                'objective': 'Establish a verified baseline before committing money or scaling.',
+                'tasks': [
+                    {'task': 'Inventory current US buyer relationships', 'owner': 'Owner/CEO', 'deliverable': 'Verified buyer register', 'kpi': 'Buyers with current written terms', 'risk': 'Outdated buyer contacts', 'mitigation': 'Confirm details before pursuit'},
+                    {'task': "Document each buyer's acceptance rules", 'owner': 'Sales & Acquisition', 'deliverable': 'Lead criteria matrix', 'kpi': 'Buyers with documented criteria', 'risk': 'Verbal rules differ', 'mitigation': 'Request written acceptance rules'},
+                    {'task': 'Reconcile submitted, approved and paid policies', 'owner': 'Finance/Admin', 'deliverable': 'Policy status reconciliation', 'kpi': 'Records matched to source', 'risk': 'Missing draft confirmations', 'mitigation': 'Flag unresolved records separately'},
+                    {'task': 'Baseline lead and transfer quality', 'owner': 'Operations/Team Lead', 'deliverable': 'Funnel baseline sheet', 'kpi': 'Accepted transfer rate', 'risk': 'Inconsistent dispositions', 'mitigation': 'Standardize status definitions'},
+                    {'task': 'Confirm office and cash readiness', 'owner': 'Owner/CEO', 'deliverable': 'Budget and readiness checklist', 'kpi': 'Costs backed by quotes', 'risk': 'Unfunded commitments', 'mitigation': 'No spending before approval'}
+                ]
+            },
+            {
+                'label': 'Week 2 · Days 8-14',
+                'objective': 'Prepare a buyer acquisition system and measurable offer.',
+                'tasks': [
+                    {'task': 'Build a verified direct-buyer target list', 'owner': 'Sales & Acquisition', 'deliverable': 'Ranked target accounts', 'kpi': 'Qualified targets with source links', 'risk': 'Unverified buyer fit', 'mitigation': 'Validate fit before outreach'},
+                    {'task': 'Prepare Alpha Nation buyer capability pack', 'owner': 'Marketing & Growth', 'deliverable': 'Buyer profile and service deck', 'kpi': 'Pack approved by owner', 'risk': 'Unsupported performance claims', 'mitigation': 'Use sourced results only'},
+                    {'task': 'Draft buyer outreach and follow-up scripts', 'owner': 'Sales & Acquisition', 'deliverable': 'Reviewed outreach templates', 'kpi': 'Templates cleared before use', 'risk': 'Unapproved solicitation', 'mitigation': 'Compliance review before contact'},
+                    {'task': 'Create anonymized lead-quality sample pack', 'owner': 'Operations/Team Lead', 'deliverable': 'Redacted sample and QA notes', 'kpi': 'Samples pass buyer criteria', 'risk': 'Customer data exposure', 'mitigation': 'Use redacted test data'},
+                    {'task': 'Calculate per-lead and transfer economics', 'owner': 'Finance/Admin', 'deliverable': 'Unit economics worksheet', 'kpi': 'Cost and payout fields complete', 'risk': 'Missing cost inputs', 'mitigation': 'Mark unknowns, collect invoices'}
+                ]
+            },
+            {
+                'label': 'Week 3 · Days 15-21',
+                'objective': 'Run only approved buyer tests and prove operational readiness.',
+                'tasks': [
+                    {'task': 'Start owner-approved direct-buyer outreach', 'owner': 'Sales & Acquisition', 'deliverable': 'Outreach activity log', 'kpi': 'Qualified replies and meetings logged', 'risk': 'Contact without permission', 'mitigation': 'Use approved channels and lists'},
+                    {'task': 'Run buyer qualification conversations', 'owner': 'Sales & Acquisition', 'deliverable': 'Buyer qualification records', 'kpi': 'Buyers meeting fit criteria', 'risk': 'Unclear payout terms', 'mitigation': 'Get terms documented first'},
+                    {'task': 'Pilot a limited compliant transfer flow', 'owner': 'Operations/Team Lead', 'deliverable': 'Pilot QA report', 'kpi': 'Acceptance and rejection reasons recorded', 'risk': 'Consent or DNC failure', 'mitigation': 'Stop on compliance exceptions'},
+                    {'task': 'Train agents on approved FE script', 'owner': 'Operations/Team Lead', 'deliverable': 'Training and QA checklist', 'kpi': 'Agents pass script review', 'risk': 'Disclosure omissions', 'mitigation': 'Coach before live dialing'},
+                    {'task': 'Verify CRM, dialer and recording workflow', 'owner': 'Technology', 'deliverable': 'Tested workflow checklist', 'kpi': 'Critical tests pass', 'risk': 'Data sync failure', 'mitigation': 'Use test records and rollback'}
+                ]
+            },
+            {
+                'label': 'Week 4 · Days 22-30',
+                'objective': 'Review evidence and make a disciplined scale decision.',
+                'tasks': [
+                    {'task': 'Review buyer feedback and transfer acceptance', 'owner': 'Sales & Acquisition', 'deliverable': 'Buyer feedback register', 'kpi': 'Acceptance rate by buyer', 'risk': 'Small pilot sample', 'mitigation': 'State sample size clearly'},
+                    {'task': 'Fix highest-frequency QA failures', 'owner': 'Operations/Team Lead', 'deliverable': 'Corrective coaching log', 'kpi': 'Repeat defects by audit', 'risk': 'Unverified root causes', 'mitigation': 'Audit call evidence first'},
+                    {'task': 'Reconcile payouts, retention and costs', 'owner': 'Finance/Admin', 'deliverable': 'Month-end reconciliation', 'kpi': 'Unmatched amounts and aging', 'risk': 'Late buyer reports', 'mitigation': 'Track missing statements separately'},
+                    {'task': 'Decide whether twelve-agent hiring is justified', 'owner': 'Owner/CEO', 'deliverable': 'Scale, hold or stop decision', 'kpi': 'All readiness gates evidenced', 'risk': 'Hiring before demand', 'mitigation': 'Require signed buyer demand'},
+                    {'task': "Approve next month's owner action plan", 'owner': 'Owner/CEO', 'deliverable': 'Prioritized 30-day plan', 'kpi': 'Owners and due dates assigned', 'risk': 'Unclear accountability', 'mitigation': 'Assign one accountable owner'}
+                ]
+            }
+        ],
+        'owner_decisions': [
+            'Confirm whether an office lease is already secured.',
+            'Set an approved outreach and spending ceiling.',
+            'Approve any hiring preparation for twelve agents.'
+        ],
+        'missing_information': [
+            'Current buyer roster, acceptance rules and payout terms.',
+            'Recent delivered, accepted, approved and paid volumes.',
+            'Chargebacks, retention periods and outstanding balances.',
+            'Actual headcount, office status and available budget.',
+            'Lead sources, dialer costs and compliance coverage.'
+        ],
+        'approvals': [
+            'Owner approval before buyer outreach or hiring.',
+            'Compliance clearance before insurance calls or transfer pilots.',
+            'Owner approval before spending, publishing or production changes.'
+        ]
+    }
+    validated = _parse_plan_result(
+        {'message': {'content': json.dumps(raw, ensure_ascii=False)}},
+        'ceo',
+        'HQ CEO Playbook v1'
+    )
+    validated['source'] = 'structured_playbook'
+    validated['engine'] = 'built_in_ceo_playbook'
+    return validated
+
 def build_plan(owner_request, department='ceo'):
     if not isinstance(owner_request, str):
         raise ValueError('Owner request must be text.')
@@ -127,6 +206,8 @@ def build_plan(owner_request, department='ceo'):
         raise ValueError('Owner request must be ' + str(MAX_OWNER_REQUEST) + ' characters or fewer.')
     if department is None:
         department = 'ceo'
+    if department == 'ceo':
+        return _build_ceo_playbook()
     department_roles = {
         'ceo': 'AI CEO: own company-wide priorities, sequence the next 30 days, assign accountable functional owners, coordinate dependencies and report decisions to the owner.',
         'technology': 'Technology: inspect application code, runtime failures, test coverage, cybersecurity controls and deployment configuration. Propose technical verification steps.',
