@@ -207,6 +207,20 @@ Deno.serve(async (request: Request) => {
 
   const isCampaignKnown = CAMPAIGNS.has(canonicalCampaign) && canonicalCampaign !== "General question" && canonicalCampaign !== "Credit Repair";
   const requiresHumanComplianceReview = ["Medicare", "ACA Health Insurance", "Debt Settlement", "Solar"].includes(canonicalCampaign);
+  const message = cleanText(body.message, 3000);
+  const residentialAddress = cleanText(body.residential_address, 240);
+  const beneficiaryName = cleanText(body.beneficiary_name, 120);
+  const beneficiaryRelationship = cleanText(body.beneficiary_relationship, 60);
+  const preferredDate = cleanText(body.preferred_date, 10);
+  const preferredTime = cleanText(body.preferred_time, 20);
+  const customerTimezone = cleanText(body.customer_timezone, 80);
+  const coverageAmount = body.coverage_amount === null || body.coverage_amount === undefined || body.coverage_amount === ""
+    ? null : Number(body.coverage_amount);
+  if (coverageAmount !== null && (!Number.isFinite(coverageAmount) || coverageAmount < 0 || coverageAmount > 10000000)) {
+    return fail("Coverage amount is invalid.", 400);
+  }
+  if (preferredDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(preferredDate)) return fail("Preferred date is invalid.", 400);
+
   const row = {
     customer_name: name,
     phone,
@@ -237,38 +251,162 @@ Deno.serve(async (request: Request) => {
     call_status: "New",
   };
 
-  // Idempotency is based only on the website submission UUID. A matching phone
-  // number is not proof that this submission was already processed.
-  const { data: existingSubmission, error: lookupError } = await db
+  // First make the request itself durable. A request is not the same thing as a CRM lead:
+  // a returning customer may submit a second inquiry while the CRM keeps one lead per phone.
+  const { data: existingRequest, error: existingRequestError } = await db
+    .from("website_requests")
+    .select("id,match_status,linked_lead_id")
+    .eq("submission_id", submissionId)
+    .maybeSingle();
+  if (existingRequestError) {
+    console.error("Website request idempotency lookup failed", { code: existingRequestError.code || "UNKNOWN" });
+    return fail("Website request could not be verified.", 503);
+  }
+  if (existingRequest) {
+    return json({
+      ok: true, duplicate: true, request_received: true,
+      match_status: existingRequest.match_status, linked_lead_id: existingRequest.linked_lead_id,
+    });
+  }
+
+  // If an older deployment already created this exact lead, preserve the link.
+  const { data: existingLeadForSubmission, error: submissionLeadLookupError } = await db
     .from("leads")
     .select("id")
     .eq("website_submission_id", submissionId)
     .maybeSingle();
-  if (lookupError) {
-    console.error("Website lead intake idempotency lookup failed", { code: lookupError.code || "UNKNOWN" });
-    return fail("Lead could not be verified.", 503);
+  if (submissionLeadLookupError) {
+    console.error("Website submission lead lookup failed", { code: submissionLeadLookupError.code || "UNKNOWN" });
+    return fail("Website request could not be verified.", 503);
   }
-  if (existingSubmission) return json({ ok: true, duplicate: true });
 
-  const { error } = await db.from("leads").insert(row);
-  if (error?.code === "23505") {
-    // A concurrent retry of this exact submission is safe to acknowledge.
-    const { data: duplicateSubmission, error: duplicateLookupError } = await db
+  let possibleMatchLeadId: string | null = null;
+  let initialLinkedLeadId: string | null = existingLeadForSubmission?.id || null;
+  let initialMatchStatus = initialLinkedLeadId ? "linked" : "unmatched";
+
+  if (!initialLinkedLeadId) {
+    const { data: phoneMatch, error: phoneMatchError } = await db
       .from("leads")
       .select("id")
-      .eq("website_submission_id", submissionId)
+      .eq("phone", phone)
       .maybeSingle();
-    if (!duplicateLookupError && duplicateSubmission) return json({ ok: true, duplicate: true });
+    if (phoneMatchError) {
+      console.error("Website request phone match lookup failed", { code: phoneMatchError.code || "UNKNOWN" });
+    } else if (phoneMatch) {
+      possibleMatchLeadId = phoneMatch.id;
+      initialMatchStatus = "possible_match";
+    }
+  }
 
-    // A different lead already owns this phone number (or another unique key).
-    // Never report that as a successful CRM sync.
-    console.error("Website lead intake unique conflict", { code: error.code, constraint: error.constraint || "UNKNOWN" });
-    return json({ ok: false, error: "LEAD_UNIQUE_CONFLICT" }, 409);
+  const requestRow = {
+    submission_id: submissionId,
+    request_type: source === "Website appointment" ? "appointment" : "inquiry",
+    customer_name: name,
+    phone,
+    email: email || null,
+    state_code: state || null,
+    zip_code: zip || null,
+    city: city || null,
+    campaign: canonicalCampaign,
+    message: message || null,
+    residential_address: residentialAddress || null,
+    beneficiary_name: beneficiaryName || null,
+    beneficiary_relationship: beneficiaryRelationship || null,
+    coverage_amount: coverageAmount,
+    preferred_date: preferredDate || null,
+    preferred_time: preferredTime || null,
+    customer_timezone: customerTimezone || null,
+    source,
+    contact_consent: true,
+    contact_consent_at: consentDate.toISOString(),
+    contact_consent_text: consentText,
+    consent_source: consentSource,
+    referral_consent: referralConsent,
+    referral_consent_at: referralConsent ? new Date(referralConsentAt).toISOString() : null,
+    referral_consent_text: referralConsent ? referralConsentText : null,
+    referral_consent_source: referralConsent ? referralConsentSource : null,
+    marketing_consent: false,
+    assigned_agent_id: assignedAgent?.id || null,
+    assigned_agent_name: assignedAgent?.name || null,
+    assigned_agent_email: assignedAgent?.email || null,
+    assigned_agent_phone: assignedAgent?.phone || null,
+    assigned_agent_state: assignedAgent?.state_code || null,
+    assigned_agent_line_of_authority: assignedAgent?.line_of_authority || null,
+    match_status: initialMatchStatus,
+    possible_match_lead_id: possibleMatchLeadId,
+    linked_lead_id: initialLinkedLeadId,
+  };
+
+  const { data: storedRequest, error: requestInsertError } = await db
+    .from("website_requests")
+    .insert(requestRow)
+    .select("id")
+    .single();
+  if (requestInsertError?.code === "23505") {
+    const { data: retryRequest, error: retryLookupError } = await db
+      .from("website_requests")
+      .select("id,match_status,linked_lead_id")
+      .eq("submission_id", submissionId)
+      .maybeSingle();
+    if (!retryLookupError && retryRequest) {
+      return json({
+        ok: true, duplicate: true, request_received: true,
+        match_status: retryRequest.match_status, linked_lead_id: retryRequest.linked_lead_id,
+      });
+    }
   }
-  if (error) {
-    // Do not log the payload or customer details.
-    console.error("Website lead intake insert failed", { code: error.code || "UNKNOWN" });
-    return fail("Lead could not be stored.", 503);
+  if (requestInsertError || !storedRequest) {
+    console.error("Website request insert failed", { code: requestInsertError?.code || "NO_ROW" });
+    return fail("Website request could not be stored.", 503);
   }
-  return json({ ok: true, duplicate: false });
+
+  // An exact phone match is only a suggestion. Never overwrite or silently attach
+  // a new request to an existing lead; an owner/admin confirms that relationship.
+  if (possibleMatchLeadId || initialLinkedLeadId) {
+    return json({
+      ok: true, duplicate: false, request_received: true, lead_created: false,
+      match_status: initialMatchStatus, linked_lead_id: initialLinkedLeadId,
+    });
+  }
+
+  const { data: createdLead, error: leadInsertError } = await db
+    .from("leads")
+    .insert(row)
+    .select("id")
+    .single();
+
+  if (createdLead && !leadInsertError) {
+    const { error: linkError } = await db.from("website_requests").update({
+      match_status: "new_lead_created",
+      linked_lead_id: createdLead.id,
+      updated_at: new Date().toISOString(),
+    }).eq("id", storedRequest.id);
+    if (linkError) {
+      console.error("Website request lead link update failed", { code: linkError.code || "UNKNOWN" });
+      return json({ ok: true, duplicate: false, request_received: true, lead_created: true, match_status: "unmatched" });
+    }
+    return json({ ok: true, duplicate: false, request_received: true, lead_created: true, match_status: "new_lead_created" });
+  }
+
+  if (leadInsertError?.code === "23505") {
+    const { data: racedPhoneMatch, error: racedMatchError } = await db
+      .from("leads")
+      .select("id")
+      .eq("phone", phone)
+      .maybeSingle();
+    if (!racedMatchError && racedPhoneMatch) {
+      const { error: markConflictError } = await db.from("website_requests").update({
+        match_status: "possible_match",
+        possible_match_lead_id: racedPhoneMatch.id,
+        updated_at: new Date().toISOString(),
+      }).eq("id", storedRequest.id);
+      if (markConflictError) console.error("Website request conflict status update failed", { code: markConflictError.code || "UNKNOWN" });
+      return json({ ok: true, duplicate: false, request_received: true, lead_created: false, match_status: "possible_match" });
+    }
+  }
+
+  // Keep the request even if a CRM lead could not be created. An owner/admin can
+  // review and link it later; the website has successfully delivered the request.
+  console.error("Website lead creation deferred for stored request", { code: leadInsertError?.code || "UNKNOWN" });
+  return json({ ok: true, duplicate: false, request_received: true, lead_created: false, match_status: "unmatched" });
 });
