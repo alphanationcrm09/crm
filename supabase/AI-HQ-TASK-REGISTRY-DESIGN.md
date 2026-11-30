@@ -84,6 +84,8 @@ A narrowly scoped trigger should append events when tasks are inserted or update
 
 ## Implementation gate
 
-The Windows workstation did not have the Supabase CLI installed. An `npx supabase migration new ai_hq_shared_task_registry` attempt remained stalled before creating a file and was stopped. No timestamped migration was produced.
+The Windows workstation did not have a usable Supabase CLI. The npm package download was incomplete (the Windows shim was present without the companion binary), and no local timestamped migration was created.
 
-The next implementation step is to install or restore a working Supabase CLI, run `supabase migration new ai_hq_shared_task_registry` from the repository root, put the reviewed SQL in the generated file, add RLS tests, and run them against a local/test database. **Do not apply this DDL to the production CRM until the Owner explicitly approves that production database change.**
+A repository workflow, `.github/workflows/prepare-ai-hq-task-registry.yml`, now uses the official Supabase CLI 3.4.0 on a GitHub-hosted runner to run `supabase migration new ai_hq_shared_task_registry`, copy this reviewed draft into the CLI-generated timestamped file, and upload that file as a short-lived review artifact. The workflow has no Supabase credentials, does not link a hosted project, and never runs `db push` or applies DDL.
+
+The 11 static checks in `supabase/tests_ai_hq_task_registry.py` pass locally. Live RLS tests against a disposable/test database are still required before production review. **Do not apply this DDL to the production CRM until the Owner explicitly approves that production database change.**
