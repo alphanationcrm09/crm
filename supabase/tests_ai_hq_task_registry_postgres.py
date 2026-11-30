@@ -59,6 +59,25 @@ class RegistryRlsTests(unittest.TestCase):
             )
         return task_id
 
+    def test_safe_ai_hq_permission_helper_handles_missing_actions(self):
+        cases = [
+            (OWNER, "view", True),
+            (ADMIN_NO_ACCESS, "view", False),
+            (ADMIN_VIEW, "view", True),
+            (ADMIN_VIEW, "edit", False),
+            (ADMIN_EDIT, "edit", True),
+            (ADMIN_EDIT, "approve", False),
+            (ADMIN_APPROVER, "approve", True),
+            (INACTIVE, "edit", False),
+        ]
+        for actor, action, expected in cases:
+            with connect_as(actor) as conn:
+                value = conn.execute(
+                    "select private.can_ai_hq(%s)",
+                    (action,),
+                ).fetchone()[0]
+            self.assertEqual(value, expected, (actor, action))
+
     def test_owner_can_create_read_and_update_tasks(self):
         task_id = self.create_task()
         with connect_as(OWNER) as conn:
