@@ -1,5 +1,6 @@
 import pathlib
 import unittest
+from pathlib import Path
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -23,6 +24,10 @@ class DashboardParser(HTMLParser):
                 self.external_assets.append(value)
 
 class DashboardTests(unittest.TestCase):
+    def test_department_workspace_includes_settings_navigation(self):
+        source = (Path(__file__).resolve().parents[1] / "hq-app.js").read_text(encoding="utf-8")
+        self.assertIn('createNavButton("settings", "S", "Settings", intelligence)', source)
+
     @classmethod
     def setUpClass(cls):
         cls.html = DASHBOARD.read_text(encoding="utf-8")

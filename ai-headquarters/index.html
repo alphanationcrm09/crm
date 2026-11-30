@@ -151,6 +151,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 @media(max-width:560px){.ai-plan-task p{grid-template-columns:1fr;gap:1px}}
 
 </style>
+<link rel="stylesheet" href="./hq-app.css">
 </head>
 <body>
 <div class="shell">
@@ -337,10 +338,11 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    agents.replaceChildren();
    const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · seven specialist roles; CEO playbook built in';agents.append(note);
    for(const agent of data.agents){const line=document.createElement('p');line.textContent=agent.name+' · '+agent.mission;agents.append(line);}
-   connected=true;setRuntimeState(true,health.configured_model);setStatus('Connected · local model verified · planning only','ok');
+   connected=true;sessionStorage.setItem('alphaNationHQ.bridgeToken.v1',token);setRuntimeState(true,health.configured_model);setStatus('Connected · local model verified · planning only','ok');
   }catch(error){connected=false;token='';availableAgents=[];setRuntimeState(false);setStatus(error.message||'Local AI is unavailable.','error');}
  });
- document.getElementById('disconnectLocalAi').addEventListener('click',()=>{connected=false;token='';availableAgents=[];tokenInput.value='';agents.replaceChildren();setRuntimeState(false);setStatus('Disconnected · no token retained','muted');});
+ document.getElementById('disconnectLocalAi').addEventListener('click',()=>{connected=false;token='';sessionStorage.removeItem('alphaNationHQ.bridgeToken.v1');availableAgents=[];tokenInput.value='';agents.replaceChildren();setRuntimeState(false);setStatus('Disconnected · no token retained','muted');});
+ const savedToken=sessionStorage.getItem('alphaNationHQ.bridgeToken.v1');if(savedToken&&savedToken.length>=32){tokenInput.value=savedToken;document.getElementById('connectLocalAi').click();}
  form.addEventListener('submit',async(event)=>{
   event.preventDefault();const request=document.getElementById('taskInput').value.trim();if(!request)return;
   if(!connected){planBox.textContent='Local AI is not connected. The task remains in the local browser queue.';return;}
@@ -440,5 +442,6 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 </script>
 
 <script type="module" src="./connectors.js"></script>
+<script src="./hq-app.js"></script>
 </body>
 </html>
