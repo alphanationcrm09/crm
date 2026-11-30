@@ -13,14 +13,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from model_client import build_plan, check_model, ModelUnavailable, ModelResponseError
 
 AGENTS = {
-    "ceo": {"name": "AI CEO", "department": "ceo", "mission": "Prioritize company-wide work and coordinate departments."},
-    "marketing": {"name": "Marketing & Growth", "department": "marketing", "mission": "SEO, content, website conversion and campaign analysis."},
-    "acquisition": {"name": "Sales & Acquisition", "department": "acquisition", "mission": "Buyer fit, lead quality and appointment process improvement."},
-    "operations": {"name": "Operations", "department": "operations", "mission": "CRM quality, agent workflows, training and follow-up."},
+    "ceo": {"name": "AI CEO", "department": "ceo", "mission": "Prioritize consumer customer acquisition and coordinate the eight department workspaces."},
+    "marketing": {"name": "Marketing & Growth", "department": "marketing", "mission": "Nationwide technical SEO, campaign content, AI-search discoverability and organic distribution."},
+    "acquisition": {"name": "Sales & Acquisition", "department": "acquisition", "mission": "Consumer inquiry qualification, campaign routing, lead quality and licensed-agent handoff."},
+    "operations": {"name": "Operations", "department": "operations", "mission": "Website-to-CRM lead operations, routing, duplicate prevention and workflow recovery."},
     "finance": {"name": "Finance", "department": "finance", "mission": "Commission, payout, retention and reconciliation analysis."},
     "technology": {"name": "Technology", "department": "technology", "mission": "Software architecture, bugs, tests and deployment readiness."},
-    "customer_care": {"name": "Customer Care", "department": "customer_care", "mission": "Support triage and customer-service draft preparation."},
-    "compliance": {"name": "Compliance & QA", "department": "compliance", "mission": "Consent, DNC, licensing, disclosures and audit checks."},
+    "customer_care": {"name": "Customer Care", "department": "customer_care", "mission": "Approved website answers, inquiry triage and licensed-human handoff."},
+    "compliance": {"name": "Compliance & QA", "department": "compliance", "mission": "Campaign-specific consent, state/product licensing, advertising claims, privacy and QA."},
 }
 
 def list_agents():
