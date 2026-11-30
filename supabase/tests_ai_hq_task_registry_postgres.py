@@ -162,10 +162,18 @@ class RegistryRlsTests(unittest.TestCase):
                 )
 
     def test_execution_flag_cannot_be_enabled(self):
-        with connect_as(OWNER) as conn:
+        with psycopg.connect(
+            host=os.environ["PGHOST"],
+            port=os.environ.get("PGPORT", "5432"),
+            user=os.environ["PGUSER"],
+            password=os.environ["PGPASSWORD"],
+            dbname=os.environ["PGDATABASE"],
+            autocommit=True,
+        ) as conn:
             with self.assertRaises(psycopg.errors.CheckViolation):
                 conn.execute(
-                    "insert into public.ai_hq_tasks (title, department, execution_enabled) values ('Unsafe', 'operations', true)"
+                    "insert into public.ai_hq_tasks (title, department, created_by, execution_enabled) values ('Unsafe', 'operations', %s, true)",
+                    (OWNER,),
                 )
 
     def test_event_log_is_written_and_carries_actor_not_task_text(self):
