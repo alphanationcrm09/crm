@@ -41,12 +41,12 @@ class SEOAuditTests(unittest.TestCase):
         <url><loc>https://alpha-ins.aalphanation.workers.dev/admin</loc></url></urlset>"""
         home = """<html><head><title>Alpha Nation Information for U.S. Families and Consumers</title>
         <meta name="description" content="Explore insurance and service information for people across the United States.">
-        <link rel="canonical" href="https://alpha-ins.aalphanation.workers.dev/"></head><body><h1>Insurance and Service Information</h1><p>"""
+        <link rel="canonical" href="https://alpha-ins.aalphanation.workers.dev/"><script type="application/ld+json">{}</script></head><body><h1>Insurance and Service Information</h1><p>"""
         body = " ".join(["Educational information about coverage and consumer service choices."] * 30)
         home += body + "</p></body></html>"
         page = """<html><head><title>Final Expense Coverage Guide for U.S. Consumers</title>
         <meta name="description" content="Review final expense coverage, policy terms, beneficiary considerations and questions to ask.">
-        <link rel="canonical" href="https://alpha-ins.aalphanation.workers.dev/final-expense"></head><body><h1>Final Expense Insurance</h1><p>"""
+        <link rel="canonical" href="https://alpha-ins.aalphanation.workers.dev/final-expense"><script type="application/ld+json">{}</script></head><body><h1>Final Expense Insurance</h1><p>"""
         page += body + "</p></body></html>"
         data = {
             base + "/sitemap.xml": (200, sitemap),
