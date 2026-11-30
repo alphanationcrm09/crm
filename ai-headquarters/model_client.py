@@ -129,8 +129,8 @@ def _validate_marketing_plan(plan):
         if not _is_text(week.get('objective')):
             week['objective'] = 'Complete the planned marketing work with owner review.'
         tasks = week.get('tasks')
-        if not isinstance(tasks, list) or not 1 <= len(tasks) <= 5:
-            raise ModelResponseError('Marketing week ' + str(index) + ' must contain one to five tasks.')
+        if not isinstance(tasks, list) or len(tasks) != 2:
+            raise ModelResponseError('Marketing week ' + str(index) + ' must contain exactly two tasks.')
 
         for task_index, task in enumerate(tasks, start=1):
             if not isinstance(task, dict):
@@ -150,10 +150,39 @@ def _validate_marketing_plan(plan):
             if task['owner'] not in allowed_owners:
                 task['owner'] = 'Marketing & Growth'
 
-    for key in ('owner_decisions', 'missing_information', 'approvals'):
-        if key not in plan:
-            plan[key] = []
-        _validate_string_list(plan, key, 0, 5)
+            # Strip unsupported percentage/number targets when no baseline exists.
+            kpi = task['kpi']
+            if any(char.isdigit() for char in kpi) or '%' in kpi or 'percent' in kpi.lower():
+                kpi = kpi.split(' by ')[0].strip()
+                kpi = kpi.split(' within ')[0].strip()
+                for verb in ('Increase ', 'Reduce ', 'Grow '):
+                    if kpi.startswith(verb):
+                        kpi = 'Track ' + kpi[len(verb):]
+                        break
+                task['kpi'] = kpi or 'Record baseline before setting target'
+
+    defaults = {
+        'owner_decisions': [
+            'Approve buyer-page positioning and scope.',
+            'Confirm budget ceiling before paid promotion.',
+            'Approve LinkedIn outreach before contact.'
+        ],
+        'missing_information': [
+            'Current website analytics and search baseline.',
+            'Verified buyer profile and approved proof points.',
+            'Marketing budget and permitted outreach scope.'
+        ],
+        'approvals': [
+            'Owner approval before publishing or website changes.',
+            'Compliance review of insurance-related marketing claims.',
+            'Owner approval before contacting prospects or spending.'
+        ]
+    }
+    for key, fallback in defaults.items():
+        if not isinstance(plan.get(key), list) or not plan[key]:
+            plan[key] = fallback
+        else:
+            _validate_string_list(plan, key, 0, 5)
     return plan
 
 
