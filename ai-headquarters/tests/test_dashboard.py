@@ -48,6 +48,8 @@ class DashboardTests(unittest.TestCase):
             self.assertIn('id="' + control + '"', self.html)
         self.assertIn("function setRuntimeState(isConnected, model='')", self.html)
         self.assertIn("data.agents.length!==8", self.html)
+        self.assertIn("CEO playbook plus seven specialist roles", self.html)
+        self.assertIn("HQ CEO Playbook", self.html)
         self.assertIn("agent:selectedAgent", self.html)
 
     def test_ai_request_is_captured_before_input_is_cleared(self):
