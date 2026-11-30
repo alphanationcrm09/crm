@@ -116,6 +116,22 @@ class DashboardTests(unittest.TestCase):
     def test_no_external_runtime_dependencies(self):
         self.assertEqual(self.parser.external_assets, [])
 
+
+    def test_owner_workspace_shell_has_separate_department_pages(self):
+        shell = (ROOT / "hq-shell.js").read_text(encoding="utf-8")
+        for token in ("Overview", "Departments", "Activity log", "Tasks", "Reports", "Connections", "Local AI"):
+            self.assertIn(token, shell)
+        for role in ("ceo", "marketing", "acquisition", "operations", "finance", "technology", "customer_care", "compliance"):
+            self.assertIn('id:"' + role + '"', shell)
+        self.assertIn("No verified activity recorded", shell)
+        self.assertIn("No task is counted as running or completed", shell)
+        self.assertIn("100", shell)
+        self.assertIn("30–40%", shell)
+
+    def test_owner_workspace_shell_is_loaded_by_dashboard(self):
+        self.assertIn('<script src="./hq-shell.js"></script>', self.html)
+        self.assertIn("hq-shell.css", (ROOT / "hq-shell.js").read_text(encoding="utf-8"))
+
     def test_embedded_script_exists(self):
         self.assertGreaterEqual(self.parser.scripts, 1)
 

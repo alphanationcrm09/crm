@@ -118,83 +118,84 @@ def _parse_plan_result(result, department, model):
     return plan
 
 def _build_ceo_playbook():
-    """Return a validated, data-honest CEO roadmap without expensive long-form inference."""
+    """Return a validated, data-honest consumer customer-acquisition roadmap."""
     raw = {
-        'title': 'Alpha Nation | 30-Day Execution Roadmap',
-        'summary': 'A four-week operating plan prioritizing direct US buyers, transfer quality, cash visibility and compliant call-center readiness. No sales, budget or staffing figures were supplied, so KPIs use verified baselines and ratios rather than invented targets.',
+        'title': 'Alpha Nation | 30-Day Customer Acquisition Roadmap',
+        'summary': 'Build organic US customer acquisition across Alpha Nation insurance, solar and debt-settlement campaigns. The owner targets 100 qualified leads per month and 30-40% downstream agent conversion; these are goals, not forecasts or guarantees, and current baselines are unknown.',
         'department': 'ceo',
         'weeks': [
             {
                 'label': 'Week 1 · Days 1-7',
-                'objective': 'Establish a verified baseline before committing money or scaling.',
+                'objective': 'Establish the real website, search, consent and lead-delivery baseline.',
                 'tasks': [
-                    {'task': 'Inventory current US buyer relationships', 'owner': 'Owner/CEO', 'deliverable': 'Verified buyer register', 'kpi': 'Buyers with current written terms', 'risk': 'Outdated buyer contacts', 'mitigation': 'Confirm details before pursuit'},
-                    {'task': "Document each buyer's acceptance rules", 'owner': 'Sales & Acquisition', 'deliverable': 'Lead criteria matrix', 'kpi': 'Buyers with documented criteria', 'risk': 'Verbal rules differ', 'mitigation': 'Request written acceptance rules'},
-                    {'task': 'Reconcile submitted, approved and paid policies', 'owner': 'Finance/Admin', 'deliverable': 'Policy status reconciliation', 'kpi': 'Records matched to source', 'risk': 'Missing draft confirmations', 'mitigation': 'Flag unresolved records separately'},
-                    {'task': 'Baseline lead and transfer quality', 'owner': 'Operations/Team Lead', 'deliverable': 'Funnel baseline sheet', 'kpi': 'Accepted transfer rate', 'risk': 'Inconsistent dispositions', 'mitigation': 'Standardize status definitions'},
-                    {'task': 'Confirm office and cash readiness', 'owner': 'Owner/CEO', 'deliverable': 'Budget and readiness checklist', 'kpi': 'Costs backed by quotes', 'risk': 'Unfunded commitments', 'mitigation': 'No spending before approval'}
+                    {'task': 'Audit every campaign landing page', 'owner': 'Marketing & Growth', 'deliverable': 'Campaign page inventory', 'kpi': 'Pages with verified intent', 'risk': 'Missing product coverage', 'mitigation': 'Compare sitemap and menus'},
+                    {'task': 'Record organic search baseline', 'owner': 'Marketing & Growth', 'deliverable': 'Search performance snapshot', 'kpi': 'Verified impressions and clicks', 'risk': 'No Search Console access', 'mitigation': 'Flag baseline as unavailable'},
+                    {'task': 'Trace website inquiries into CRM', 'owner': 'Technology', 'deliverable': 'Lead delivery gap report', 'kpi': 'End-to-end path verified', 'risk': 'Separate project databases', 'mitigation': 'Use staged test leads'},
+                    {'task': 'Review consent wording by campaign', 'owner': 'Compliance & QA', 'deliverable': 'Consent requirements matrix', 'kpi': 'Every form mapped', 'risk': 'Overbroad contact consent', 'mitigation': 'Separate consent by channel'},
+                    {'task': 'Audit mobile speed and accessibility', 'owner': 'Technology', 'deliverable': 'Technical SEO backlog', 'kpi': 'Core pages tested', 'risk': 'Incomplete field data', 'mitigation': 'Record actual test results'}
                 ]
             },
             {
                 'label': 'Week 2 · Days 8-14',
-                'objective': 'Prepare a buyer acquisition system and measurable offer.',
+                'objective': 'Prepare useful campaign pages, technical fixes and an evidence-based content plan.',
                 'tasks': [
-                    {'task': 'Build a verified direct-buyer target list', 'owner': 'Sales & Acquisition', 'deliverable': 'Ranked target accounts', 'kpi': 'Qualified targets with source links', 'risk': 'Unverified buyer fit', 'mitigation': 'Validate fit before outreach'},
-                    {'task': 'Prepare Alpha Nation buyer capability pack', 'owner': 'Marketing & Growth', 'deliverable': 'Buyer profile and service deck', 'kpi': 'Pack approved by owner', 'risk': 'Unsupported performance claims', 'mitigation': 'Use sourced results only'},
-                    {'task': 'Draft buyer outreach and follow-up scripts', 'owner': 'Sales & Acquisition', 'deliverable': 'Reviewed outreach templates', 'kpi': 'Templates cleared before use', 'risk': 'Unapproved solicitation', 'mitigation': 'Compliance review before contact'},
-                    {'task': 'Create anonymized lead-quality sample pack', 'owner': 'Operations/Team Lead', 'deliverable': 'Redacted sample and QA notes', 'kpi': 'Samples pass buyer criteria', 'risk': 'Customer data exposure', 'mitigation': 'Use redacted test data'},
-                    {'task': 'Calculate per-lead and transfer economics', 'owner': 'Finance/Admin', 'deliverable': 'Unit economics worksheet', 'kpi': 'Cost and payout fields complete', 'risk': 'Missing cost inputs', 'mitigation': 'Mark unknowns, collect invoices'}
+                    {'task': 'Draft missing campaign page briefs', 'owner': 'Marketing & Growth', 'deliverable': 'Prioritized page briefs', 'kpi': 'Briefs mapped to campaigns', 'risk': 'Thin duplicate pages', 'mitigation': 'Require distinct user value'},
+                    {'task': 'Fix titles schema and crawl paths', 'owner': 'Technology', 'deliverable': 'Technical SEO changes', 'kpi': 'Critical issues retested', 'risk': 'Indexing regressions', 'mitigation': 'Preview before deployment'},
+                    {'task': 'Create educational article calendar', 'owner': 'Marketing & Growth', 'deliverable': 'Editorial calendar', 'kpi': 'Topics with source notes', 'risk': 'Unsupported product claims', 'mitigation': 'Use authoritative sources'},
+                    {'task': 'Map qualification questions by campaign', 'owner': 'Sales & Acquisition', 'deliverable': 'Campaign qualification matrix', 'kpi': 'Questions approved by service', 'risk': 'Collecting unnecessary data', 'mitigation': 'Minimize collected fields'},
+                    {'task': 'Connect Google search measurement', 'owner': 'Technology', 'deliverable': 'Search Console integration plan', 'kpi': 'Verified property access', 'risk': 'Missing owner authorization', 'mitigation': 'Request secure access'}
                 ]
             },
             {
                 'label': 'Week 3 · Days 15-21',
-                'objective': 'Run only approved buyer tests and prove operational readiness.',
+                'objective': 'Build the visitor assistant, secure CRM handoff and organic distribution workflow.',
                 'tasks': [
-                    {'task': 'Start owner-approved direct-buyer outreach', 'owner': 'Sales & Acquisition', 'deliverable': 'Outreach activity log', 'kpi': 'Qualified replies and meetings logged', 'risk': 'Contact without permission', 'mitigation': 'Use approved channels and lists'},
-                    {'task': 'Run buyer qualification conversations', 'owner': 'Sales & Acquisition', 'deliverable': 'Buyer qualification records', 'kpi': 'Buyers meeting fit criteria', 'risk': 'Unclear payout terms', 'mitigation': 'Get terms documented first'},
-                    {'task': 'Pilot a limited compliant transfer flow', 'owner': 'Operations/Team Lead', 'deliverable': 'Pilot QA report', 'kpi': 'Acceptance and rejection reasons recorded', 'risk': 'Consent or DNC failure', 'mitigation': 'Stop on compliance exceptions'},
-                    {'task': 'Train agents on approved FE script', 'owner': 'Operations/Team Lead', 'deliverable': 'Training and QA checklist', 'kpi': 'Agents pass script review', 'risk': 'Disclosure omissions', 'mitigation': 'Coach before live dialing'},
-                    {'task': 'Verify CRM, dialer and recording workflow', 'owner': 'Technology', 'deliverable': 'Tested workflow checklist', 'kpi': 'Critical tests pass', 'risk': 'Data sync failure', 'mitigation': 'Use test records and rollback'}
+                    {'task': 'Build consent-aware website assistant', 'owner': 'Technology', 'deliverable': 'Testable assistant flow', 'kpi': 'Approved scenarios pass', 'risk': 'AI gives coverage advice', 'mitigation': 'Use approved answer boundaries'},
+                    {'task': 'Build secure CRM lead delivery', 'owner': 'Technology', 'deliverable': 'Authenticated lead integration', 'kpi': 'Test leads reconcile', 'risk': 'Duplicate or lost leads', 'mitigation': 'Use idempotency and logs'},
+                    {'task': 'Prepare organic social content batch', 'owner': 'Marketing & Growth', 'deliverable': 'Reviewed publishing queue', 'kpi': 'Assets pass review', 'risk': 'Platform policy violations', 'mitigation': 'Review before scheduling'},
+                    {'task': 'Verify article sources and claims', 'owner': 'Compliance & QA', 'deliverable': 'Content review register', 'kpi': 'Claims have evidence', 'risk': 'Outdated regulatory details', 'mitigation': 'Recheck primary sources'},
+                    {'task': 'Test lead qualification by campaign', 'owner': 'Operations', 'deliverable': 'Lead routing test report', 'kpi': 'Valid routes pass tests', 'risk': 'Wrong service routing', 'mitigation': 'Use campaign test cases'}
                 ]
             },
             {
                 'label': 'Week 4 · Days 22-30',
-                'objective': 'Review evidence and make a disciplined scale decision.',
+                'objective': 'Verify production readiness and optimize from measured customer outcomes.',
                 'tasks': [
-                    {'task': 'Review buyer feedback and transfer acceptance', 'owner': 'Sales & Acquisition', 'deliverable': 'Buyer feedback register', 'kpi': 'Acceptance rate by buyer', 'risk': 'Small pilot sample', 'mitigation': 'State sample size clearly'},
-                    {'task': 'Fix highest-frequency QA failures', 'owner': 'Operations/Team Lead', 'deliverable': 'Corrective coaching log', 'kpi': 'Repeat defects by audit', 'risk': 'Unverified root causes', 'mitigation': 'Audit call evidence first'},
-                    {'task': 'Reconcile payouts, retention and costs', 'owner': 'Finance/Admin', 'deliverable': 'Month-end reconciliation', 'kpi': 'Unmatched amounts and aging', 'risk': 'Late buyer reports', 'mitigation': 'Track missing statements separately'},
-                    {'task': 'Decide whether twelve-agent hiring is justified', 'owner': 'Owner/CEO', 'deliverable': 'Scale, hold or stop decision', 'kpi': 'All readiness gates evidenced', 'risk': 'Hiring before demand', 'mitigation': 'Require signed buyer demand'},
-                    {'task': "Approve next month's owner action plan", 'owner': 'Owner/CEO', 'deliverable': 'Prioritized 30-day plan', 'kpi': 'Owners and due dates assigned', 'risk': 'Unclear accountability', 'mitigation': 'Assign one accountable owner'}
+                    {'task': 'Publish owner-approved educational content', 'owner': 'Marketing & Growth', 'deliverable': 'Published content log', 'kpi': 'Live URLs verified', 'risk': 'Unreviewed regulated claims', 'mitigation': 'Require compliance approval'},
+                    {'task': 'Test submissions and duplicate handling', 'owner': 'Technology', 'deliverable': 'Form acceptance report', 'kpi': 'All test cases reconciled', 'risk': 'Production data corruption', 'mitigation': 'Use isolated test records'},
+                    {'task': 'Measure qualified leads by campaign', 'owner': 'Sales & Acquisition', 'deliverable': 'Campaign funnel report', 'kpi': 'Qualified leads with source', 'risk': 'Inflated qualification counts', 'mitigation': 'Apply approved criteria'},
+                    {'task': 'Review licensed-agent conversion outcomes', 'owner': 'Operations', 'deliverable': 'Conversion baseline report', 'kpi': 'Outcomes linked to leads', 'risk': 'Incomplete agent outcomes', 'mitigation': 'Flag missing dispositions'},
+                    {'task': 'Set next sprint from evidence', 'owner': 'Owner/CEO', 'deliverable': 'Prioritized improvement plan', 'kpi': 'Owners and due dates set', 'risk': 'Scaling from small samples', 'mitigation': 'Report sample size clearly'}
                 ]
             }
         ],
         'owner_decisions': [
-            'Confirm whether an office lease is already secured.',
-            'Set an approved outreach and spending ceiling.',
-            'Approve any hiring preparation for twelve agents.'
+            'Confirm all live campaigns and service boundaries.',
+            'Authorize Google Search Console and social platform access.',
+            'Approve the customer consent and lead handoff wording.'
         ],
         'missing_information': [
-            'Current buyer roster, acceptance rules and payout terms.',
-            'Recent delivered, accepted, approved and paid volumes.',
-            'Chargebacks, retention periods and outstanding balances.',
-            'Actual headcount, office status and available budget.',
-            'Lead sources, dialer costs and compliance coverage.'
+            'Verified Search Console and analytics baseline.',
+            'Current campaign pages, active states and service restrictions.',
+            'Approved consent language and lead retention policy.',
+            'Licensed-agent availability and campaign-specific qualification rules.',
+            'Website-to-CRM credentials and integration endpoint ownership.'
         ],
         'approvals': [
-            'Owner approval before buyer outreach or hiring.',
-            'Compliance clearance before insurance calls or transfer pilots.',
-            'Owner approval before spending, publishing or production changes.'
+            'Owner approval before publishing website or social content.',
+            'Compliance review before regulated insurance, Medicare or debt content goes live.',
+            'Owner approval before changing production CRM or website systems.'
         ]
     }
     validated = _parse_plan_result(
         {'message': {'content': json.dumps(raw, ensure_ascii=False)}},
         'ceo',
-        'HQ CEO Playbook v1'
+        'HQ CEO Playbook v2'
     )
     validated['source'] = 'structured_playbook'
     validated['engine'] = 'built_in_ceo_playbook'
     return validated
+
 
 def build_plan(owner_request, department='ceo'):
     if not isinstance(owner_request, str):
@@ -211,12 +212,12 @@ def build_plan(owner_request, department='ceo'):
     department_roles = {
         'ceo': 'AI CEO: own company-wide priorities, sequence the next 30 days, assign accountable functional owners, coordinate dependencies and report decisions to the owner.',
         'technology': 'Technology: inspect application code, runtime failures, test coverage, cybersecurity controls and deployment configuration. Propose technical verification steps.',
-        'marketing': 'Marketing & Growth: focus on keyword research, on-page SEO, landing-page copy, website conversion, organic content and ad-creative performance. Do not substitute operations or finance tasks.',
-        'acquisition': 'Sales & Acquisition: focus on direct buyer acquisition, buyer qualification, lead handling, buyer matching, appointment quality, live-transfer acceptance and sales conversion. Do not contact prospects.',
-        'operations': 'Operations: focus on agent onboarding, training, dialer workflows, queue management, CRM process hygiene and follow-up procedures.',
+        'marketing': 'Marketing & Growth: lead consumer customer acquisition through technical SEO, campaign landing pages, useful articles, Google and AI-search discoverability, and organic social distribution for Life Insurance, Final Expense, Home Insurance, Mortgage Protection, Term Life Insurance, Whole Life Insurance, Auto Insurance, ACA Health Insurance, Medicare, Solar and Debt Settlement. The owner target is 100 qualified leads per month and 30-40% downstream agent conversion; these are goals, not forecasts. Do not invent results or spend.',
+        'acquisition': 'Sales & Acquisition: focus on consumer inquiry qualification, campaign routing, lead quality, appointment readiness and licensed-agent handoff. Do not seek buyers or contact consumers outside recorded consent.',
+        'operations': 'Operations: focus on website-to-CRM lead processing, duplicate prevention, routing, follow-up queues, service-level monitoring and operational recovery.',
         'finance': 'Finance: focus on commission calculations, payout reconciliation, chargebacks, retention, invoices and financial controls. Never move funds or alter records.',
-        'customer_care': 'Customer Care: focus on inbound inquiries, complaint triage, service recovery, support quality and customer-service message drafts. Do not send messages.',
-        'compliance': 'Compliance & QA: focus on consent, DNC, licensing, disclosures, call-quality audits and documentation safeguards. Flag risks for human review; do not make legal determinations.',
+        'customer_care': 'Customer Care: focus on website visitor questions, approved answers, inquiry triage, service recovery and human handoff. Do not provide regulated advice or send unapproved messages.',
+        'compliance': 'Compliance & QA: review campaign-specific consent, licensing and state availability, advertising claims, Medicare/ACA and debt-settlement content, privacy and audit evidence. Flag risks; do not make legal determinations.',
     }
     if department not in department_roles:
         raise ValueError('Unknown department.')
@@ -235,22 +236,22 @@ def build_plan(owner_request, department='ceo'):
     if department == 'ceo':
         system = (
             'You are the CEO planning engine for Alpha Nation. Your job is to create a usable owner-level 30-day execution roadmap, not a generic list. '
-            'Known context: Alpha Nation is a Pakistan-based BPO serving the US market. Final Expense is its primary campaign. The business generates insurance leads and live transfers for US buyers. Securing more direct US buyers is a top growth priority. A 12-agent in-house call center is planned, not yet confirmed as launched. The company has an existing CRM and a separate lead-generation website. The AI HQ currently has local Ollama planning and read-only aggregate data connections; you do not have customer-level sales records or verified live operating metrics in this prompt. '
+            'Known context: Alpha Nation serves customers throughout the United States. Its campaigns include Life Insurance, Final Expense, Home Insurance, Mortgage Protection, Term Life, Whole Life, Auto Insurance, ACA Health Insurance, Medicare, Solar and Debt Settlement. The company already has its website, CRM, buyers and licensed-agent relationships. The missing business function is consumer customer acquisition. The goal is organic customer discovery, lead capture, qualification and delivery to the existing CRM. The owner target is 100 qualified leads per month and 30-40% downstream licensed-agent conversion; these are goals, not forecasts or guarantees. The AI HQ has a local Ollama planning runtime and read-only aggregate connections; do not assume customer-level access or autonomous execution. '
             'Alpha Nation is a BPO/service operator, not the insurance carrier or underwriter. Do not assign underwriting, claims administration, policy binding or carrier-product pricing work as Alpha Nation deliverables. '
-            'Unknowns: current active buyer count and names, buyer acceptance rules and payout/retention terms, lead and transfer volumes, approval/paid/chargeback totals, available startup budget, staffing status, rent, dialer costs, current headcount, compliance coverage and website conversion baseline. Never invent these values or claim the dashboard supplied them. Put missing facts in missing_information and use baseline collection or metric formulas when a KPI value is unavailable. '
-            'Priority order: direct US buyer acquisition and retention; lead/live-transfer quality and buyer acceptance; approved/paid policy and chargeback visibility using actual buyer data; call-center readiness before hiring or spending; website/marketing funnel; operating costs and financial controls; CRM/technology reliability; US telemarketing compliance and QA. '
+            'Unknowns: current organic traffic and conversion baseline, Search Console access, campaign page completeness, live state/product availability, consent scope, licensed-agent availability by state/product, lead qualification rules, CRM integration credentials, content approvals and platform permissions. Never invent these values or claim the dashboard supplied them. Put missing facts in missing_information and use verified baselines or formulas. '
+            'Priority order: organic customer discovery and technical SEO; useful campaign-specific content; website visitor engagement and consent; accurate campaign qualification; secure website-to-CRM delivery; licensed-agent handoff; measured qualified-lead and conversion outcomes; privacy, advertising and telemarketing compliance. '
             'Do not treat the planned 12-agent office as already operating. Do not recommend hiring, leases, ad spend, software subscriptions or other commitments before the owner confirms the budget. '
             'Choose functional owners such as Owner/CEO, Sales & Acquisition, Marketing & Growth, Operations/Team Lead, Finance/Admin, Technology, Customer Care and Compliance & QA. Do not invent employee names. '
             'For every task, provide a clear task, owner, deliverable, measurable KPI, risk and mitigation. Keep task <=8 words, owner <=3, deliverable <=5, KPI <=5, risk <=4, mitigation <=5 words. Use terse phrases only. Where a numeric baseline is unknown, say record baseline first or give a formula; never invent a target. '
             'Never claim an action is completed. Never initiate calls, texts, emails, customer contact, payments, policy changes, database writes or deployments. All items are proposals requiring human approval. '
             'Return ONLY valid JSON with keys title, summary, department, weeks, owner_decisions, missing_information, approvals. department must be exactly "ceo". '
             'weeks must contain exactly four objects for Week 1 · Days 1-7, Week 2 · Days 8-14, Week 3 · Days 15-21 and Week 4 · Days 22-30. Each object must have label, objective and tasks. Each week must contain exactly five task objects. Every task object must have exactly these non-empty string fields: task, owner, deliverable, kpi, risk, mitigation. Keep task <=8 words, owner <=3, deliverable <=5, KPI <=5, risk <=4 and mitigation <=5 words. '
-            'Week 1 should establish actual baselines, buyer criteria and cash/budget constraints; Week 2 should build buyer outreach and operating foundations; Week 3 should run owner-approved, compliant pilots and validate team/system readiness; Week 4 should review evidence, fix gaps and recommend whether to scale, hold or stop. Do not imply outreach or pilots occur without owner approval and compliance clearance. '
+            'Week 1 should audit the existing website, search baseline, consent journey and CRM handoff; Week 2 should prepare missing campaign pages, technical SEO fixes and educational content; Week 3 should build and test the website assistant, lead qualification and secure CRM routing; Week 4 should validate publication, lead delivery, quality and licensed-agent conversion using real data. Do not imply live changes or publishing occurred without approval. '
             'owner_decisions, missing_information and approvals must each be arrays of strings. Do not include markdown or extra keys.'
         )
         user_prompt = (
-            'Create the best practical 30-day execution roadmap for Alpha Nation using the known context and my request below. '
-            'Deliver four weeks with five tasks per week. Make buyer acquisition the first commercial priority. '
+            'Create the best practical 30-day customer-acquisition roadmap for Alpha Nation using the known context and my request below. '
+            'Deliver four weeks with five tasks per week. Prioritize organic consumer lead generation across all existing campaigns. '
             'Balance sales, marketing, operations, finance, technology, customer care and compliance. '
             'For every task include task, owner, deliverable, KPI, risk and mitigation. Do not invent metrics, financial figures, staff names, buyer names, completed work or legal conclusions. '
             'Owner request: ' + owner_request

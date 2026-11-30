@@ -13,16 +13,38 @@ The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo fil
 
 ## Current working capabilities
 
-- Responsive owner dashboard with eight department areas and a task selector for the AI CEO or any of the seven specialist planning roles.
-- Eight selectable planning roles: the AI CEO uses a validated built-in company playbook; seven specialist roles use one shared local Ollama model.
-- Department-specific prompts and model-output validation for seven specialists; a deterministic, validated four-week playbook gives the CEO 20 actions with owners, deliverables, KPIs, risks and mitigations. All eight roles are selectable and planning-only.
-- Local browser task queue, keyword-based routing, status summary and clear-task control.
+- Bespoke owner command-room interface with the original inline Alpha Nation wolf emblem, dedicated Overview, Departments, Activity, Tasks, Reports, Connections and Local AI navigation, plus eight individual department workspaces.
+- Overview metrics distinguish department count, planning-role availability, authenticated business connections and task execution. It does not display sample task counts or simulated activity as real work.
+- Eight selectable planning roles: the AI CEO uses a validated built-in consumer customer-acquisition playbook; seven specialist roles share one local Ollama model. These remain planning roles until the execution scheduler and business integrations are implemented and verified.
+- Department-specific prompts; the CEO playbook covers the existing insurance and non-insurance campaigns and treats 100 qualified leads/month and 30-40% agent conversion as owner goals, not forecasts or guarantees.
+- The legacy local browser planner remains hidden from the owner overview. It is not a persistent task registry and does not execute business actions.
 - Separate CRM and Website Supabase sign-in panels.
 - CRM and Website aggregate-only Edge Function connectors.
 - Browser-side allowlist validation before rendering aggregate metrics.
 - CRM finance aggregates remain restricted to authorized owner/admin users with AAL2.
 - Website metrics use the caller's JWT, active staff authorization and AAL2 checks.
 - Cloudflare Access is required for the private owner console.
+
+
+## Secure website-to-CRM lead intake
+
+See [CRM-WEBSITE-LEAD-INGEST.md](./CRM-WEBSITE-LEAD-INGEST.md) for the HMAC-authenticated, idempotent consumer lead handoff, required runtime secrets, private reconciliation endpoint, and production verification gates. The ingestion function is source code only until configured and deployed; do not show CRM delivery as live before an end-to-end test.
+
+## Customer-acquisition mission
+
+Alpha Nation AI is being developed to attract and capture US consumers for these existing campaigns: Life Insurance, Final Expense, Home Insurance, Mortgage Protection, Term Life Insurance, Whole Life Insurance, Auto Insurance, ACA Health Insurance, Medicare, Solar and Debt Settlement. Alpha Nation already has its website, CRM, buyer relationships and agent/carrier relationships; the AI HQ's commercial mission is consumer customer acquisition, not finding insurance buyers.
+
+The owner goals are 100 qualified leads per month and 30-40% downstream conversion by appropriately licensed agents. These are targets only. No traffic, ranking, lead volume or conversion result is guaranteed or fabricated.
+
+The intended customer path is: organic discovery → campaign-specific website page → consent-aware visitor assistance → qualification by campaign and supported service/state → secure, idempotent CRM delivery → licensed-agent handoff → measured outcome. The current branch establishes the dashboard structure and planning scope; website AI, CRM write integration, persistent execution queue, automated publishing, Search Console and social platform connections remain implementation work and must not be represented as live until independently tested.
+
+## Automation and approval boundaries
+
+- Local Qwen is available only while the owner's computer and local runtime are available. Public website form capture must remain server-side and independent of the laptop.
+- Routine educational content can be prepared automatically; production publication requires the configured compliance review and approval workflow.
+- Insurance, Medicare, ACA, solar and debt-settlement claims, contact consent, state/product eligibility and licensed-agent routing require campaign-specific checks.
+- Customer contact, marketing calls/texts, CRM writes, production website changes and paid spend must use explicit authorization, recorded consent where required, audit logging and recovery controls.
+- No autonomous production actions are enabled by the planning API.
 
 ## Live integration status verified 2026-11-30
 

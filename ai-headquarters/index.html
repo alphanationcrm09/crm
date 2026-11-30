@@ -164,7 +164,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <path d="M51 142 L83 157 L90 178 L66 166 Z" fill="#F4F8FC"/>
 <path d="M169 142 L137 157 L130 178 L154 166 Z" fill="#F4F8FC"/>
 </svg></div><div class="brand-copy"><strong>ALPHA NATION</strong><small>AI HEADQUARTERS · OWNER COMMAND CENTRE</small></div></div>
- <div class="topright"><span class="pill">Owner access · private</span><button class="secondary" id="clearTasks" type="button">Clear demo tasks</button></div>
+ <div class="topright"><span class="pill">Owner access · private</span><button class="secondary" id="clearTasks" type="button">Clear local planner</button></div>
 </header>
 <nav class="navbar" aria-label="Main navigation">
 <button class="nav-link" data-page="dashboard" aria-current="page">Overview</button>
@@ -230,8 +230,8 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   <article class="card"><div class="sectionhead"><h2>AI departments</h2><span>Planned structure</span></div><div class="grid departments">
    <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">CEO playbook built in · seven specialists require local model</div></div></div>
    <div class="dept"><div class="ico">↗</div><div><h3>Marketing & Growth</h3><p>SEO audits, content drafts, social planning and campaign analysis.</p><div class="status build" data-agent-status="marketing">Offline · awaiting local model</div></div></div>
-   <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Buyer research, inquiry intake, lead organization and appointment routing.</p><div class="status build" data-agent-status="acquisition">Offline · awaiting local model</div></div></div>
-   <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>CRM quality checks, agent coordination, buyer updates and follow-up queues.</p><div class="status build" data-agent-status="operations">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Consumer inquiry qualification, campaign routing, lead quality and licensed-agent handoff.</p><div class="status build" data-agent-status="acquisition">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>Lead delivery, duplicate prevention, routing reliability and follow-up queues.</p><div class="status build" data-agent-status="operations">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">$</div><div><h3>Finance</h3><p>Read-only commission, retention, payout and reconciliation reporting.</p><div class="status build" data-agent-status="finance">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">⌘</div><div><h3>Technology</h3><p>Website, CRM development, testing and deployment monitoring.</p><div class="status build" data-agent-status="technology">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build" data-agent-status="customer_care">Offline · awaiting local model</div></div></div>
@@ -256,7 +256,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   <article class="card"><div class="sectionhead"><h2>System health</h2><span>Current prototype</span></div><div class="approval"><div><strong>Dashboard interface</strong><small>Static frontend</small></div><span class="status ready">Available</span></div><div class="approval"><div><strong>Local AI model</strong><small id="aiModelDetail">Ollama runtime not connected</small></div><span class="status build" id="aiModelStatus">Not connected</span></div><div class="approval"><div><strong>Business databases</strong><small id="databaseDetail">Read-only aggregate connections</small></div><span class="status build" id="databaseStatus">Not connected</span></div></article>
  </aside>
 </section>
-<div class="footer">ALPHA NATION AI · PRIVATE OWNER CONSOLE · PROTOTYPE BUILD</div>
+<div class="footer">ALPHA NATION AI · PRIVATE OWNER CONTROL CENTRE · LIVE STATUS ONLY</div>
 </div>
 <script>
 (function(){
@@ -440,5 +440,6 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 </script>
 
 <script type="module" src="./connectors.js"></script>
+<script src="./hq-shell.js"></script>
 </body>
 </html>

@@ -5,6 +5,9 @@ on:
     paths:
       - "supabase/functions/ai-hq-crm-metrics/**"
       - "supabase/functions/ai-hq-website-metrics/**"
+      - "supabase/functions/_shared/website-lead-ingest.ts"
+      - "supabase/functions/website-lead-ingest/**"
+      - "supabase/functions/tests/website-lead-ingest.test.ts"
       - ".github/workflows/ai-hq-edge-checks.yml"
   push:
     branches:
@@ -31,3 +34,7 @@ jobs:
         run: deno check --no-lock supabase/functions/ai-hq-crm-metrics/index.ts
       - name: Type-check website metrics connector
         run: deno check --no-lock supabase/functions/ai-hq-website-metrics/index.ts
+      - name: Type-check signed website lead ingestion
+        run: deno check --no-lock supabase/functions/website-lead-ingest/index.ts
+      - name: Test signed website lead validation
+        run: deno test --no-check --no-lock supabase/functions/tests/website-lead-ingest.test.ts
