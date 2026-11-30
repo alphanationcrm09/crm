@@ -65,12 +65,8 @@ create table if not exists public.website_requests (
       and assigned_agent_state is not null and assigned_agent_line_of_authority is not null)
   ),
   constraint website_requests_match_reference_check check (
-    (match_status in ('new_lead_created', 'linked') and linked_lead_id is not null)
+    (match_status in ('new_lead_created', 'linked') and possible_match_lead_id is null)
     or (match_status in ('possible_match', 'not_a_match', 'unmatched') and linked_lead_id is null)
-  ),
-  constraint website_requests_possible_match_check check (
-    (match_status = 'possible_match' and possible_match_lead_id is not null)
-    or (match_status <> 'possible_match' and possible_match_lead_id is null)
   )
 );
 
@@ -105,7 +101,7 @@ comment on table public.website_requests is
 comment on column public.website_requests.submission_id is
   'Signed website submission UUID. Unique idempotency key for safe retries.';
 comment on column public.website_requests.match_status is
-  'new_lead_created: intake created and linked a new lead; possible_match: phone matched an existing lead and needs owner/admin review; linked: manually linked after review; not_a_match: reviewer rejected the suggested match; unmatched: no CRM lead linked.';
+  'new_lead_created: intake created and linked a new lead; possible_match: phone matched an existing lead and needs owner/admin review; linked: manually linked after review; not_a_match: reviewer rejected the suggested match; unmatched: no CRM lead linked. Lead foreign keys use SET NULL so deleting a lead does not delete or block preservation of the website request.';
 comment on column public.website_requests.contact_consent is
   'Permission to respond to this specific website request only; not unrelated marketing consent.';
 comment on column public.website_requests.referral_consent is
