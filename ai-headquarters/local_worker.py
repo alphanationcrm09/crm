@@ -102,6 +102,12 @@ class LocalWorker:
             logger.addHandler(handler)
         return logger
 
+    def close(self) -> None:
+        for handler in list(self.logger.handlers):
+            handler.flush()
+            handler.close()
+            self.logger.removeHandler(handler)
+
     def load_state(self) -> dict:
         if not self.state_path.exists():
             return {"version": 1, "last_success_at": None, "last_attempt_at": None, "last_error": None}
@@ -192,10 +198,16 @@ def main() -> int:
     try:
         worker = LocalWorker(site_url=args.site_url)
         if args.once or args.force:
-            result = worker.run_once(force=args.force)
-            print(json.dumps(result, ensure_ascii=False))
-            return 0 if result["status"] in ("completed", "not_due") else 2
-        worker.run_forever(args.interval_seconds)
+            try:
+                result = worker.run_once(force=args.force)
+                print(json.dumps(result, ensure_ascii=False))
+                return 0 if result["status"] in ("completed", "not_due") else 2
+            finally:
+                worker.close()
+        try:
+            worker.run_forever(args.interval_seconds)
+        finally:
+            worker.close()
         return 0
     except KeyboardInterrupt:
         return 0
