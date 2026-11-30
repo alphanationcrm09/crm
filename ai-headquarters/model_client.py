@@ -135,6 +135,7 @@ def build_plan(owner_request, department='ceo'):
     }
     if department not in department_roles:
         raise ValueError('Unknown department.')
+    _, model = _settings()
     role_labels = {
         'ceo': 'AI CEO (company-wide)',
         'technology': 'Technology',
