@@ -29,7 +29,7 @@ h1{font-size:clamp(28px,4vw,43px);line-height:1.08;margin:8px 0;color:var(--navy
 .hero p{color:var(--muted);margin:9px 0 0;max-width:660px}
 .date{color:var(--muted);font-size:12px;text-align:right}
 .grid{display:grid;gap:14px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 8px 24px #142B4A0A}
 .statlabel{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em}
 .statvalue{font-size:29px;font-weight:760;margin:8px 0 2px;color:var(--navy);letter-spacing:-.03em}
@@ -145,26 +145,27 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <path d="M51 142 L83 157 L90 178 L66 166 Z" fill="#F4F8FC"/>
 <path d="M169 142 L137 157 L130 178 L154 166 Z" fill="#F4F8FC"/>
 </svg></div><div class="brand-copy"><strong>ALPHA NATION</strong><small>AI HEADQUARTERS · OWNER COMMAND CENTRE</small></div></div>
- <div class="topright"><span class="pill" id="connectionSummary">Read-only systems · Checking…</span><button class="secondary" id="clearTasks" type="button">Clear demo tasks</button></div>
+ <div class="topright"><span class="pill">Owner access · private</span><button class="secondary" id="clearTasks" type="button">Clear demo tasks</button></div>
 </header>
 <nav class="navbar" aria-label="Main navigation">
 <button class="nav-link" data-page="dashboard" aria-current="page">Overview</button>
 <button class="nav-link" data-page="crm">CRM</button>
 <button class="nav-link" data-page="website">Website</button>
 <button class="nav-link" data-page="connections">Connections</button>
+<button class="nav-link" data-page="local-ai">Local AI</button>
 </nav>
 <div id="hq-pages">
 <section class="hq-page active" id="page-dashboard"></section>
 <section class="hq-page" id="page-crm"></section>
 <section class="hq-page" id="page-website"></section>
 <section class="hq-page" id="page-connections"></section>
+<section class="hq-page" id="page-local-ai"></section>
 </div>
 <section class="hero"><div><div class="eyebrow">Owner command centre</div><h1>Hey Khanum, welcome!</h1><p>Your Alpha Nation headquarters is ready. Here is your company overview.</p></div><div class="date" id="today"></div></section>
-<div class="notice" id="integrationNotice"><strong>Secure integration mode:</strong> CRM and Website connections are available after authorized staff sign-in. AI agents remain inactive until a model runtime and department permissions are configured. Tasks entered here stay in this browser only.</div>
+
 <section class="grid stats">
  <article class="card"><div class="statlabel">Departments designed</div><div class="statvalue">8</div><div class="statnote">CEO plus seven specialist departments</div></article>
  <article class="card"><div class="statlabel">AI roles available</div><div class="statvalue" id="aiRoleCount">0 / 8</div><div class="statnote" id="aiRoleNote">Connect the local model to activate planning roles</div></article>
- <article class="card"><div class="statlabel">Connected systems</div><div class="statvalue" id="connectedSystems">0</div><div class="statnote" id="connectedSystemsNote">No read-only integrations connected</div></article>
  <article class="card"><div class="statlabel">Demo tasks created</div><div class="statvalue" id="taskCount">0</div><div class="statnote">Stored locally in this browser</div></article>
 </section>
 
@@ -260,16 +261,12 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   const connected=event?.detail?.connected||{};
   const count=Object.keys(names).filter(key=>connected[key]).length;
   for(const key of Object.keys(names)){const card=document.getElementById("connect-"+key)?.closest(".connection-card");if(card)card.classList.toggle("is-connected",Boolean(connected[key]));}
-  const summary=document.getElementById("connectionSummary");
-  const notice=document.getElementById("integrationNotice");
   const systems=document.getElementById("connectedSystems");
   const systemsNote=document.getElementById("connectedSystemsNote");
   const dbStatus=document.getElementById("databaseStatus");
   const dbDetail=document.getElementById("databaseDetail");
   if(systems)systems.textContent=String(count);
   if(systemsNote)systemsNote.textContent=count===2?"CRM and Website · read-only":count===1?"1 read-only integration connected":"No read-only integrations connected";
-  if(summary)summary.textContent=count===2?"2 read-only systems connected":count===1?"1 read-only system connected":"No systems connected";
-  if(notice)notice.innerHTML="<strong>Secure integration mode:</strong> "+(count===2?"CRM and Website are connected for read-only aggregate reporting.":count===1?"One business system is connected for read-only aggregate reporting.":"Sign in to connect CRM and Website.")+" These read-only integrations are separate from the local AI runtime. No customer-level records are sent to a model. Tasks entered here stay in this browser only.";
   if(dbStatus)dbStatus.textContent=count?"Connected · aggregate only":"Not connected";
   if(dbDetail)dbDetail.textContent=count?"Read-only aggregate connections · "+count+" of 2":"Read-only connections not active";
  }
@@ -351,13 +348,12 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
- const pages={dashboard:byId('page-dashboard'),crm:byId('page-crm'),website:byId('page-website'),connections:byId('page-connections')};
+ const pages={dashboard:byId('page-dashboard'),crm:byId('page-crm'),website:byId('page-website'),connections:byId('page-connections'),'local-ai':byId('page-local-ai')};
  const move=(id,page)=>{const node=byId(id);if(node)pages[page].append(node);};
- move('integrationNotice','dashboard');
  const hero=document.querySelector('.hero');if(hero)pages.dashboard.prepend(hero);
  const notice=byId('integrationNotice');if(notice)pages.dashboard.append(notice);
  const stats=document.querySelector('.stats');if(stats)pages.dashboard.append(stats);
- move('localAiPanel','dashboard');
+ move('localAiPanel','local-ai');
  const main=document.querySelector('.grid.main');if(main)pages.dashboard.append(main);
  move('integration-panel','connections');
  function pageIntro(page,kicker,title,description){
@@ -377,6 +373,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  addBusinessPage('crm','CRM intelligence','Policy operations and approved aggregate reporting','crm');
  addBusinessPage('website','Website performance','Inbound inquiries and appointment activity','website');
  pageIntro('connections','System access','Connections','Manage secure sign-in for Alpha Nation business systems.');
+ pageIntro('local-ai','Private model runtime','Local AI','Connect and manage the Ollama model running on your Windows computer.');
  const panel=byId('integration-panel');if(panel){const p=panel.querySelector(':scope > p');if(p)p.textContent='Connect each Supabase project once. Sessions restore after refresh in this browser tab. Closing the tab ends the session; passwords are never stored.';}
  const nav=[...document.querySelectorAll('.nav-link')];
  function show(name){Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));nav.forEach(btn=>{if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});}
