@@ -114,7 +114,7 @@ class ModelClientTests(unittest.TestCase):
         self.assertEqual(plan['department'], 'marketing')
         self.assertEqual(len(plan['weeks']), 4)
         self.assertEqual(sum(len(week['tasks']) for week in plan['weeks']), 8)
-        self.assertEqual(plan['weeks'][0]['tasks'][0]['kpi'], 'Track inquiries')
+        self.assertEqual(plan['weeks'][0]['tasks'][0]['kpi'], 'Record baseline before setting target')
         self.assertTrue(plan['owner_decisions'])
         self.assertTrue(plan['missing_information'])
         self.assertTrue(plan['approvals'])
