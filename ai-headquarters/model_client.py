@@ -156,10 +156,10 @@ def build_plan(owner_request, department='ceo'):
             'Priority order: direct US buyer acquisition and retention; lead/live-transfer quality and buyer acceptance; approved/paid policy and chargeback visibility using actual buyer data; call-center readiness before hiring or spending; website/marketing funnel; operating costs and financial controls; CRM/technology reliability; US telemarketing compliance and QA. '
             'Do not treat the planned 12-agent office as already operating. Do not recommend hiring, leases, ad spend, software subscriptions or other commitments before the owner confirms the budget. '
             'Choose functional owners such as Owner/CEO, Sales & Acquisition, Marketing & Growth, Operations/Team Lead, Finance/Admin, Technology, Customer Care and Compliance & QA. Do not invent employee names. '
-            'For every task, provide a clear task, responsible owner, tangible deliverable, measurable KPI, key risk and mitigation. Where numeric baselines or targets are unknown, state that the baseline must first be recorded and use a formula or evidence-based gate instead of making up a target. '
+            'For every task, provide a clear task, owner, deliverable, measurable KPI, risk and mitigation. Keep task under 12 words and each other field under 10 words. Be concise to fit a small local model. Where a numeric baseline is unknown, say 'record baseline first' or give a formula; never invent a target. '
             'Never claim an action is completed. Never initiate calls, texts, emails, customer contact, payments, policy changes, database writes or deployments. All items are proposals requiring human approval. '
             'Return ONLY valid JSON with keys title, summary, department, weeks, owner_decisions, missing_information, approvals. department must be exactly "ceo". '
-            'weeks must contain exactly four objects for Week 1 · Days 1-7, Week 2 · Days 8-14, Week 3 · Days 15-21 and Week 4 · Days 22-30. Each object must have label, objective and tasks. Each week must contain exactly five task objects. Every task object must have exactly these non-empty string fields: task, owner, deliverable, kpi, risk, mitigation. Keep each field concise but specific to Alpha Nation. '
+            'weeks must contain exactly four objects for Week 1 · Days 1-7, Week 2 · Days 8-14, Week 3 · Days 15-21 and Week 4 · Days 22-30. Each object must have label, objective and tasks. Each week must contain exactly five task objects. Every task object must have exactly these non-empty string fields: task, owner, deliverable, kpi, risk, mitigation. Keep task <=12 words and each of the other five fields <=10 words; use short, specific phrases. '
             'Week 1 should establish actual baselines, buyer criteria and cash/budget constraints; Week 2 should build buyer outreach and operating foundations; Week 3 should run owner-approved, compliant pilots and validate team/system readiness; Week 4 should review evidence, fix gaps and recommend whether to scale, hold or stop. Do not imply outreach or pilots occur without owner approval and compliance clearance. '
             'owner_decisions, missing_information and approvals must each be arrays of strings. Do not include markdown or extra keys.'
         )
@@ -206,7 +206,7 @@ def build_plan(owner_request, department='ceo'):
                 {'role': 'system', 'content': system + retry_note},
                 {'role': 'user', 'content': user_prompt},
             ],
-            'options': {'temperature': 0.15, 'num_ctx': 8192, 'num_predict': 4096, 'top_p': 0.85},
+            'options': {'temperature': 0.15, 'num_ctx': 8192, 'num_predict': 2800, 'top_p': 0.85},
         })
         try:
             return _parse_plan_result(result, department, model)
