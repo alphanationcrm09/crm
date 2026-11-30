@@ -228,7 +228,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <section class="grid main">
  <div class="grid">
   <article class="card"><div class="sectionhead"><h2>AI departments</h2><span>Planned structure</span></div><div class="grid departments">
-   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">CEO playbook built in · seven specialists require local model</div></div></div>
    <div class="dept"><div class="ico">↗</div><div><h3>Marketing & Growth</h3><p>SEO audits, content drafts, social planning and campaign analysis.</p><div class="status build" data-agent-status="marketing">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Buyer research, inquiry intake, lead organization and appointment routing.</p><div class="status build" data-agent-status="acquisition">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>CRM quality checks, agent coordination, buyer updates and follow-up queues.</p><div class="status build" data-agent-status="operations">Offline · awaiting local model</div></div></div>
@@ -249,7 +249,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   <article class="card"><div class="sectionhead"><h2>Build sequence</h2><span>Milestones</span></div>
    <div class="approval"><div><strong>01 · Dashboard & secure integrations</strong><small>Prototype and read-only connectors</small></div><span class="tag">Built · verification pending</span></div>
    <div class="approval"><div><strong>02 · Local AI bridge</strong><small>Loopback-only API, private token and Windows launcher</small></div><span class="tag">Runtime verification pending</span></div>
-   <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>Shared local model · planning only</small></div><span class="tag">8 selectable roles · connection pending</span></div>
+   <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>CEO playbook + seven specialists · planning only</small></div><span class="tag">8 selectable roles · connection pending</span></div>
    <div class="approval"><div><strong>04 · Shared cloud task registry</strong><small>Requires separate secure storage design</small></div><span class="tag">Not provisioned</span></div>
   </article>
   <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on the selected department role</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
@@ -311,13 +311,13 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const setStatus=(message,kind='muted')=>{status.textContent=message;status.dataset.kind=kind;};
  function setRuntimeState(isConnected, model=''){
   roleCount.textContent=isConnected?'8 / 8':'0 / 8';
-  roleNote.textContent=isConnected?'Eight planning roles responding through one shared local model':'Local model offline · roles cannot generate plans';
+  roleNote.textContent=isConnected?'CEO playbook plus seven specialist roles on one shared local model':'Local model offline · roles cannot generate plans';
   document.querySelectorAll('[data-agent-status]').forEach(node=>{
-   node.textContent=isConnected?'Ready · planning only':'Offline · awaiting local model';
+   node.textContent=isConnected?'Ready · planning only':(node.dataset.agentStatus==='ceo'?'Ready · built-in playbook':'Offline · awaiting local model');
    node.className=isConnected?'status ready':'status build';
   });
   if(modelStatus){modelStatus.textContent=isConnected?'Connected · 8 roles available':'Not connected';modelStatus.className=isConnected?'status ready':'status build';}
-  if(modelDetail)modelDetail.textContent=isConnected?'Local Ollama · '+model+' · planning only':'Ollama runtime not connected';
+  if(modelDetail)modelDetail.textContent=isConnected?'Local Ollama · '+model+' · seven specialist roles; CEO playbook':'Ollama runtime not connected';
  }
  async function api(path,options={}){
   const response=await fetch('http://127.0.0.1:8765'+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});
@@ -351,7 +351,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   try{
    const result=await api('/plan',{method:'POST',body:JSON.stringify({agent:selectedAgent,request})});
    planBox.replaceChildren();
-   const role=document.createElement('small');role.textContent='Assigned role: '+(selectedProfile?.name||selectedAgent)+' · Model: '+result.model;
+   const role=document.createElement('small');role.textContent='Assigned role: '+(selectedProfile?.name||selectedAgent)+' · Engine: '+(result.engine==='built_in_ceo_playbook'?'HQ CEO Playbook':result.model);
    const title=document.createElement('strong');title.className='ai-plan-title';title.textContent=result.title;
    const summary=document.createElement('p');summary.textContent=result.summary;
    planBox.append(role,title,summary);
