@@ -18,7 +18,7 @@ The current active profile roles include Owner, Admin and Team. The inspected pe
 - Do not assume every Admin or Team user automatically has access.
 - Do not use user-editable `user_metadata` as an authorization source.
 
-The registry policies should use `public.can_crm('ai_hq', 'view')` and `public.can_crm('ai_hq', 'edit')`. This reuses the existing role system without creating a second identity store.
+The registry will reuse `public.profiles` and its `permissions` JSON, but it will not call the existing `public.can_crm()` helper. A read-only inspection found that helper can cast a nested JSON object to boolean when the requested action is absent. The migration therefore creates a private `private.can_ai_hq(action)` SECURITY DEFINER helper that safely reads only `permissions.ai_hq.<action>`, checks `profiles.active`, and gives Owner automatic access. It does not alter the CRM-wide helper.
 
 ## Proposed objects
 
