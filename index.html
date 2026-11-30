@@ -414,15 +414,15 @@ const configs={
  campaigns:{title:"Campaigns",table:"campaigns",cols:[["name","Campaign"],["campaign_type","Type"],["states","States"],["status","Status"]],fields:[["name","Campaign Name","text",1],["campaign_type","Campaign Type","text",1],["buyer_id","Buyer","buyer"],["states","States","text"],["status","Status","select",0,["Active","Paused","Inactive"]]]},
  teams:{title:"Teams",table:"teams",cols:[["name","Team"],["active","Active"],["created_at","Created"]],fields:[["name","Team Name","text",1],["active","Active","boolean"]]}
 };
-const nav=["dashboard","policies","policy-status","lapsed-policies","applications","leads","calls","buyers","carriers","campaigns","teams","users","audit-log"];
+const nav=["dashboard","policies","policy-status","lapsed-policies","applications","leads","website-requests","calls","buyers","carriers","campaigns","teams","users","audit-log"];
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
 function toast(msg,error=false){$("toast").textContent=msg;$("toast").style.color=error?"#ff7474":"#fff";$("toast").classList.remove("hidden");clearTimeout(window.__toast);window.__toast=setTimeout(()=>$("toast").classList.add("hidden"),2800)}
 function timeout(p,ms,label){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+" timed out.")),ms))])}
 function isOwner(){return profile?.role==="Owner"} function can(k,a="view"){return isOwner()||profile?.permissions?.[k]?.[a]===true||profile?.permissions?.[k]===true}
 async function loadProfile(id){const r=await timeout(db.from("profiles").select("id,email,role,team_id,full_name,active,permissions").eq("id",id).maybeSingle(),8000,"Profile request");if(r.error)throw r.error;if(!r.data)throw new Error("CRM profile not found.");if(r.data.active===false)throw new Error("This account is disabled.");profile=r.data;return profile}
-function buildNav(){const canUsers=isOwner()||profile?.role==="Admin"||profile?.permissions?.users?.view===true;const canAudit=isOwner()||profile?.role==="Admin";const items=nav.filter(k=>k==="dashboard"||k==="policy-status"||k==="lapsed-policies"||(k==="users"&&canUsers)||(k==="audit-log"&&canAudit)||can(k)||isOwner());const navLabels={"policy-status":"Policy Status","lapsed-policies":"Lapsed Policies","users":"User Management","audit-log":"Audit Log"};$("nav").innerHTML=items.map(k=>`<button data-page="${k}" class="${current===k?"active":""}"><span>${esc(navLabels[k]||configs[k]?.title||"Dashboard")}</span></button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>navigate(b.dataset.page))}
+function buildNav(){const canUsers=isOwner()||profile?.role==="Admin"||profile?.permissions?.users?.view===true;const canAudit=isOwner()||profile?.role==="Admin";const items=nav.filter(k=>k==="dashboard"||k==="policy-status"||k==="lapsed-policies"||(k==="users"&&canUsers)||(k==="audit-log"&&canAudit)||(k==="website-requests"&&(isOwner()||profile?.role==="Admin"))||can(k)||isOwner());const navLabels={"policy-status":"Policy Status","lapsed-policies":"Lapsed Policies","website-requests":"Website Requests","users":"User Management","audit-log":"Audit Log"};$("nav").innerHTML=items.map(k=>`<button data-page="${k}" class="${current===k?"active":""}"><span>${esc(navLabels[k]||configs[k]?.title||"Dashboard")}</span></button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>navigate(b.dataset.page))}
 function updateProfileUI(){const name=profile?.full_name||profile?.email?.split("@")[0]||"Admin";$("profileName").textContent=name;$("profileRole").textContent=profile?.role||"User";$("avatar").textContent=name.slice(0,2).toUpperCase()}
-function navigate(p,opts){current=p;buildNav();closeMobile();if(!(opts&&opts.skipTransition)&&typeof window.alphaNationPageTransition==="function"){const target=document.querySelector(`#nav button[data-page="${p}"]`);window.alphaNationPageTransition(target)}const c=$("content");c.classList.remove("content");void c.offsetWidth;c.classList.add("content");if(p==="dashboard")dashboard();else if(p==="users")usersPage();else if(p==="audit-log")auditLogPage();else if(p==="policy-status")policyStatusPage();else if(p==="lapsed-policies")lapsedPoliciesPage();else modulePage(p)}
+function navigate(p,opts){current=p;buildNav();closeMobile();if(!(opts&&opts.skipTransition)&&typeof window.alphaNationPageTransition==="function"){const target=document.querySelector(`#nav button[data-page="${p}"]`);window.alphaNationPageTransition(target)}const c=$("content");c.classList.remove("content");void c.offsetWidth;c.classList.add("content");if(p==="dashboard")dashboard();else if(p==="users")usersPage();else if(p==="audit-log")auditLogPage();else if(p==="policy-status")policyStatusPage();else if(p==="lapsed-policies")lapsedPoliciesPage();else if(p==="website-requests")websiteRequestsPage();else modulePage(p)}
 function openMobile(){$("sidebar").classList.add("open");$("mobileBackdrop").classList.add("open")}
 function closeMobile(){$("sidebar").classList.remove("open");$("mobileBackdrop").classList.remove("open")}
 function applySharedLogos(){document.querySelectorAll(".shared-logo").forEach(el=>{el.innerHTML=ALPHA_NATION_LOGO_SVG()})}
@@ -758,6 +758,116 @@ async function policyTimelinePage(policyId, backPage="policies"){
     </div>`;
   $("backPolicyTimeline").onclick=()=>navigate(backPage,{skipTransition:true});
   $("timelineEdit").onclick=()=>openForm("policies",policy);
+}
+async function websiteRequestsPage(){
+ if(!isOwner()&&profile?.role!=="Admin"){
+   $("content").innerHTML='<div class="empty">Owner or Admin access is required.</div>';
+   return;
+ }
+ $("content").innerHTML=`<div class="module-head"><div><h2>Website Requests</h2><p>Inquiries and appointment requests received from the Alpha Nation website. Request records are kept separate from CRM leads.</p></div><div class="module-actions"><button class="btn secondary" id="refreshWebsiteRequests">Refresh</button></div></div><div class="table-panel"><div class="table-toolbar"><input id="websiteRequestSearch" placeholder="Search customer, phone, campaign or status..."></div><div id="websiteRequestsTable" class="table-wrap"><div class="empty"><span class="loader"></span> Loading website requests...</div></div></div>`;
+ $("refreshWebsiteRequests").onclick=()=>websiteRequestsPage();
+ const r=await db.from("website_requests").select("id,request_type,customer_name,phone,email,state_code,campaign,match_status,possible_match_lead_id,linked_lead_id,created_at").order("created_at",{ascending:false}).limit(500);
+ if(r.error){
+   $("websiteRequestsTable").innerHTML=`<div class="empty" style="color:#ff7474">${esc(r.error.message)}<br><small>Apply the Website Requests database migration before using this section.</small></div>`;
+   return;
+ }
+ const rows=r.data||[];
+ function render(filter=""){
+   const q=filter.trim().toLowerCase();
+   const visible=rows.filter(x=>!q||[x.request_type,x.customer_name,x.phone,x.email,x.state_code,x.campaign,x.match_status].some(v=>String(v||"").toLowerCase().includes(q)));
+   $("websiteRequestsTable").innerHTML=visible.length?`<table><thead><tr><th>Received</th><th>Type</th><th>Customer</th><th>Phone</th><th>Campaign</th><th>State</th><th>CRM match</th><th>Actions</th></tr></thead><tbody>${visible.map(x=>`<tr><td>${esc(new Date(x.created_at).toLocaleString())}</td><td>${esc(x.request_type)}</td><td>${esc(x.customer_name)}</td><td>${esc(x.phone)}</td><td>${esc(x.campaign)}</td><td>${esc(x.state_code||"—")}</td><td>${esc(x.match_status.replace(/_/g," "))}</td><td><button class="btn secondary website-request-open" data-id="${esc(x.id)}">Review</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No website requests found.</div>';
+   $("websiteRequestsTable").querySelectorAll(".website-request-open").forEach(b=>b.onclick=()=>websiteRequestDetail(b.dataset.id));
+ }
+ render();
+ $("websiteRequestSearch").oninput=e=>render(e.target.value);
+}
+async function websiteRequestDetail(requestId){
+ if(!isOwner()&&profile?.role!=="Admin"){
+   toast("Owner or Admin access is required.",true);
+   return;
+ }
+ const result=await db.from("website_requests").select("*").eq("id",requestId).maybeSingle();
+ if(result.error||!result.data){
+   toast(result.error?.message||"Website request not found.",true);
+   await websiteRequestsPage();
+   return;
+ }
+ const request=result.data;
+ let selectedLead=null;
+ const linkedId=request.linked_lead_id||request.possible_match_lead_id;
+ let currentLead=null;
+ if(linkedId){
+   const leadResult=await db.from("leads").select("id,lead_id,customer_name,phone,state,campaign_interest,source").eq("id",linkedId).maybeSingle();
+   if(!leadResult.error)currentLead=leadResult.data;
+ }
+ const val=v=>v===null||v===undefined||v===""?"—":esc(v);
+ const card=(label,value)=>`<div><small class="muted">${esc(label)}</small><div style="font-weight:600;margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere">${val(value)}</div></div>`;
+ $("content").innerHTML=`<div class="module-head"><div><button class="btn secondary" id="backWebsiteRequests">← Back to Website Requests</button><h2 style="margin-top:14px">Website Request Review</h2><p>${esc(request.request_type)} · received ${esc(new Date(request.created_at).toLocaleString())}</p></div></div>
+ <div class="table-panel" style="padding:20px;margin-bottom:16px"><h3>Customer and request</h3><div class="grid2" style="margin-top:14px">
+ ${card("Customer",request.customer_name)}${card("Phone",request.phone)}${card("Email",request.email)}${card("Campaign",request.campaign)}${card("State",request.state_code)}${card("ZIP code",request.zip_code)}${card("City",request.city)}${card("Request type",request.request_type)}${card("Preferred date",request.preferred_date)}${card("Preferred time",request.preferred_time)}${card("Customer time zone",request.customer_timezone)}${card("Coverage amount",request.coverage_amount)}${card("Residential address",request.residential_address)}${card("Beneficiary",request.beneficiary_name)}${card("Beneficiary relationship",request.beneficiary_relationship)}${card("Message",request.message)}
+ </div></div>
+ <div class="table-panel" style="padding:20px;margin-bottom:16px"><h3>Consent evidence</h3><div class="grid2" style="margin-top:14px">
+ ${card("Contact consent",request.contact_consent?"Yes":"No")}${card("Contact consent date",request.contact_consent_at)}${card("Consent source",request.consent_source)}${card("Referral consent",request.referral_consent?"Yes":"No")}${card("Referral consent date",request.referral_consent_at)}${card("Referral consent source",request.referral_consent_source)}${card("Marketing consent",request.marketing_consent?"Yes":"No")}${card("Contact consent wording",request.contact_consent_text)}${card("Referral consent wording",request.referral_consent_text)}
+ </div></div>
+ <div class="table-panel" style="padding:20px"><h3>CRM lead matching</h3><p class="muted">Current request status: <b>${esc(request.match_status.replace(/_/g," "))}</b></p>
+ <div id="currentRequestLead" style="margin:12px 0">${currentLead?`<div class="dash-panel" style="padding:14px"><b>${esc(currentLead.customer_name||"Lead")}</b><div>${esc(currentLead.phone||"")} · ${esc(currentLead.state||"")} · ${esc(currentLead.campaign_interest||"")}</div><small class="muted">Lead ID: ${esc(currentLead.lead_id||currentLead.id)}</small></div>`:'<div class="empty">No lead is linked yet.</div>'}</div>
+ <div id="requestReviewActions"></div>
+ <div style="margin-top:18px"><label for="websiteLeadSearch">Find a CRM lead by phone or name</label><div class="table-toolbar"><input id="websiteLeadSearch" placeholder="Enter at least 2 characters"><button class="btn secondary" id="searchWebsiteLead">Search leads</button></div><div id="websiteLeadMatches" class="table-wrap"></div></div>
+ </div>`;
+ $("backWebsiteRequests").onclick=()=>websiteRequestsPage();
+ const actionArea=$("requestReviewActions");
+ if(request.match_status==="possible_match"&&currentLead){
+   actionArea.innerHTML='<button class="btn" id="confirmSuggestedLead">Link this request to the suggested lead</button> <button class="btn secondary" id="rejectSuggestedLead">This is not the same person</button>';
+   $("confirmSuggestedLead").onclick=()=>resolveWebsiteRequest(request,currentLead,"linked");
+   $("rejectSuggestedLead").onclick=()=>resolveWebsiteRequest(request,null,"not_a_match");
+ }else if((request.match_status==="new_lead_created"||request.match_status==="linked")&&currentLead){
+   actionArea.innerHTML='<div class="empty">This request is already linked to a CRM lead. The original lead record has not been overwritten.</div>';
+ }else if(request.match_status==="new_lead_created"||request.match_status==="linked"){
+   actionArea.innerHTML='<div class="empty">The previously linked CRM lead is no longer available. Search for a current lead and link this preserved request again.</div>';
+ }else{
+   actionArea.innerHTML='<div class="empty">No lead has been linked. Search for an existing lead and confirm the relationship after checking the details.</div>';
+ }
+ $("searchWebsiteLead").onclick=async()=>{
+   const term=$("websiteLeadSearch").value.trim();
+   if(term.length<2){toast("Enter at least 2 characters to search.",true);return}
+   $("websiteLeadMatches").innerHTML='<div class="empty"><span class="loader"></span> Searching leads...</div>';
+   const [byPhone,byName]=await Promise.all([
+     db.from("leads").select("id,lead_id,customer_name,phone,state,campaign_interest,source").ilike("phone","%"+term+"%").limit(8),
+     db.from("leads").select("id,lead_id,customer_name,phone,state,campaign_interest,source").ilike("customer_name","%"+term+"%").limit(8)
+   ]);
+   if(byPhone.error||byName.error){$("websiteLeadMatches").innerHTML='<div class="empty" style="color:#ff7474">Unable to search CRM leads.</div>';return}
+   const unique=[...new Map([...(byPhone.data||[]),...(byName.data||[])].map(x=>[x.id,x])).values()].slice(0,12);
+   $("websiteLeadMatches").innerHTML=unique.length?`<table><thead><tr><th>Customer</th><th>Phone</th><th>State</th><th>Campaign</th><th>Action</th></tr></thead><tbody>${unique.map(x=>`<tr><td>${esc(x.customer_name||"")}</td><td>${esc(x.phone||"")}</td><td>${esc(x.state||"")}</td><td>${esc(x.campaign_interest||"")}</td><td><button class="btn secondary choose-website-lead" data-id="${esc(x.id)}">Select</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No matching CRM leads found.</div>';
+   $("websiteLeadMatches").querySelectorAll(".choose-website-lead").forEach(b=>b.onclick=()=>{
+     selectedLead=unique.find(x=>x.id===b.dataset.id)||null;
+     $("websiteLeadMatches").querySelectorAll(".choose-website-lead").forEach(x=>x.textContent="Select");
+     b.textContent="Selected";
+     let selected=$("selectedWebsiteLead");
+     if(!selected){selected=document.createElement("div");selected.id="selectedWebsiteLead";$("websiteLeadMatches").appendChild(selected)}
+     selected.innerHTML=selectedLead?`<div style="margin-top:12px"><b>Selected:</b> ${esc(selectedLead.customer_name)} · ${esc(selectedLead.phone)} <button class="btn" id="linkSelectedWebsiteLead">Link request to this lead</button></div>`:"";
+     if(selectedLead)$("linkSelectedWebsiteLead").onclick=()=>resolveWebsiteRequest(request,selectedLead,"linked");
+   });
+ };
+}
+async function resolveWebsiteRequest(request,lead,status){
+ if(!isOwner()&&profile?.role!=="Admin"){toast("Owner or Admin access is required.",true);return}
+ if(status==="linked"&&!lead?.id){toast("Select a CRM lead first.",true);return}
+ const label=status==="linked"?"link this request to "+(lead.customer_name||"the selected CRM lead"):"mark the suggested match as a different person";
+ if(!confirm("Confirm that you want to "+label+"? The original website request will be preserved."))return;
+ const now=new Date().toISOString();
+ const update={
+   match_status:status,
+   possible_match_lead_id:null,
+   linked_lead_id:status==="linked"?lead.id:null,
+   reviewed_by:user?.id||null,
+   reviewed_at:now,
+   updated_at:now,
+ };
+ const r=await db.from("website_requests").update(update).eq("id",request.id).select("id").maybeSingle();
+ if(r.error){toast("Unable to save review: "+r.error.message,true);return}
+ if(!r.data){toast("Review could not be verified. Check your Owner/Admin access.",true);return}
+ toast(status==="linked"?"Website request linked to CRM lead.":"Suggested match marked as not the same person.");
+ await websiteRequestsPage();
 }
 async function modulePage(p){const c=configs[p];if(!c){toast("Module unavailable.",true);return}$("content").innerHTML=`<div class="module-head"><div><button type="button" class="btn secondary" id="downloadModuleCSVButton" onclick="downloadModuleCSV('${p}')">Download CSV</button></div><div><h2>${esc(c.title)}</h2><p>Manage ${esc(c.title.toLowerCase())}</p></div><div class="module-actions"><button class="btn" id="addRecord">+ Add ${esc(c.title.slice(0,-1)||"Record")}</button></div></div><div class="table-panel"><div class="table-toolbar"><input id="tableSearch" placeholder="Search ${esc(c.title.toLowerCase())}..."><button class="btn secondary" id="csvBtn">CSV Upload</button></div><div id="tableArea" class="table-wrap"><div class="empty"><span class="loader"></span> Loading...</div></div></div>`;$("addRecord").onclick=()=>openForm(p);$("csvBtn").onclick=()=>csvImport(p);await loadTable(p)}
 async function loadTable(p){
