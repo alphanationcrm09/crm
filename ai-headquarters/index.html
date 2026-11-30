@@ -335,7 +335,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    if(!Array.isArray(data.agents)||data.agents.length!==8||data.execution_enabled!==false)throw new Error('The local role registry failed validation.');
    availableAgents=data.agents;
    agents.replaceChildren();
-   const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · '+data.agents.length+' planning roles · one shared model';agents.append(note);
+   const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · seven specialist roles; CEO playbook built in';agents.append(note);
    for(const agent of data.agents){const line=document.createElement('p');line.textContent=agent.name+' · '+agent.mission;agents.append(line);}
    connected=true;setRuntimeState(true,health.configured_model);setStatus('Connected · local model verified · planning only','ok');
   }catch(error){connected=false;token='';availableAgents=[];setRuntimeState(false);setStatus(error.message||'Local AI is unavailable.','error');}
