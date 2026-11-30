@@ -13,6 +13,8 @@ class AgentRuntimeTests(unittest.TestCase):
         agents = runtime.list_agents()
         self.assertEqual(len(agents), 8)
         self.assertEqual(agents[0]["department"], "ceo")
+        self.assertEqual(agents[0]["runtime"], "built_in_ceo_playbook")
+        self.assertTrue(all(agent["runtime"] == "shared_local_ollama" for agent in agents[1:]))
         self.assertTrue(all(agent["execution_enabled"] is False for agent in agents))
 
     @patch.object(runtime, "build_plan")
