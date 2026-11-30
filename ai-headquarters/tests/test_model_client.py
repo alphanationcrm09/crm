@@ -20,27 +20,6 @@ class FakeResponse:
     def read(self):
         return json.dumps(self.payload).encode('utf-8')
 
-def ceo_plan():
-    return {
-        'title': 'Alpha Nation 30-day roadmap',
-        'summary': 'A four-week plan built around buyer acquisition and operational readiness.',
-        'department': 'ceo',
-        'weeks': [
-            {
-                'label': f'Week {week} · Days {1 + (week - 1) * 7}-{min(week * 7, 30)}',
-                'objective': f'Week {week} objective',
-                'tasks': [
-                    {'task': f'Task {week}-{n}', 'owner': 'Operations/Team Lead', 'deliverable': 'Written work product', 'kpi': 'Record baseline and weekly completion', 'risk': 'Missing source data', 'mitigation': 'Verify source before decision'}
-                    for n in range(1, 6)
-                ],
-            }
-            for week in range(1, 5)
-        ],
-        'owner_decisions': ['Approve only after reviewing the proposed budget.'],
-        'missing_information': ['Current buyer roster and buyer terms are not supplied.'],
-        'approvals': ['Owner approval before any hiring or commercial outreach.'],
-    }
-
 class ModelClientTests(unittest.TestCase):
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://127.0.0.1:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, 'urlopen')
@@ -54,41 +33,57 @@ class ModelClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             client.check_model()
 
-    @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
-    def test_ceo_plan_requires_four_weeks_and_twenty_tasks(self, mocked):
-        mocked.return_value = {'message': {'content': json.dumps(ceo_plan())}}
-        plan = client.build_plan('Create a 30-day execution roadmap', department='ceo')
-        self.assertFalse(plan['execution_enabled'])
-        self.assertEqual(plan['source'], 'local_ollama')
+    @patch.object(client, '_settings', side_effect=AssertionError('CEO playbook must not depend on Ollama'))
+    def test_ceo_returns_four_weeks_and_twenty_tasks_without_ollama(self, settings_mock, post_mock):
+        plan = client.build_plan('Create a practical 30-day execution roadmap', department='ceo')
         self.assertEqual(len(plan['weeks']), 4)
-        self.assertTrue(all(len(week['tasks']) == 5 for week in plan['weeks']))
+        self.assertEqual(sum(len(week['tasks']) for week in plan['weeks']), 20)
+        self.assertFalse(plan['execution_enabled'])
+        self.assertEqual(plan['source'], 'structured_playbook')
+        self.assertEqual(plan['engine'], 'built_in_ceo_playbook')
+        post_mock.assert_not_called()
+        settings_mock.assert_not_called()
 
-    @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
-    @patch.object(client, '_post')
-    def test_invalid_ceo_roadmap_retried_once(self, mocked):
-        invalid = ceo_plan()
-        invalid['weeks'][0]['tasks'].pop()
-        mocked.side_effect = [
-            {'message': {'content': json.dumps(invalid)}},
-            {'message': {'content': json.dumps(ceo_plan())}},
-        ]
-        result = client.build_plan('Create a 30-day execution roadmap', department='ceo')
-        self.assertEqual(mocked.call_count, 2)
-        self.assertEqual(len(result['weeks'][0]['tasks']), 5)
+    def test_ceo_tasks_include_all_required_fields_and_compact_values(self):
+        plan = client.build_plan('Prioritize direct buyers and approved policies', department='ceo')
+        required = ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation')
+        for week in plan['weeks']:
+            self.assertEqual(len(week['tasks']), 5)
+            for task in week['tasks']:
+                self.assertEqual(set(task), set(required))
+                self.assertTrue(all(isinstance(task[field], str) and task[field].strip() for field in required))
+                self.assertLessEqual(len(task['task'].split()), 8)
+                self.assertLessEqual(len(task['owner'].split()), 3)
+                self.assertLessEqual(len(task['deliverable'].split()), 5)
+                self.assertLessEqual(len(task['kpi'].split()), 5)
+                self.assertLessEqual(len(task['risk'].split()), 4)
+                self.assertLessEqual(len(task['mitigation'].split()), 5)
 
-    @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
-    @patch.object(client, '_post')
-    def test_ceo_rejects_overlong_task_fields_and_repairs_once(self, mocked):
-        invalid = ceo_plan()
-        invalid['weeks'][0]['tasks'][0]['mitigation'] = 'This mitigation is much too long for the compact output contract'
-        mocked.side_effect = [
-            {'message': {'content': json.dumps(invalid)}},
-            {'message': {'content': json.dumps(ceo_plan())}},
-        ]
-        result = client.build_plan('Create a concise 30-day roadmap', department='ceo')
-        self.assertEqual(mocked.call_count, 2)
-        self.assertFalse(result['execution_enabled'])
+    def test_ceo_playbook_names_unknowns_and_approval_gates(self):
+        plan = client.build_plan('Create a 30-day plan', department='ceo')
+        self.assertTrue(plan['missing_information'])
+        self.assertTrue(plan['owner_decisions'])
+        self.assertTrue(plan['approvals'])
+        text = json.dumps(plan).lower()
+        self.assertIn('direct-buyer', text)
+        self.assertIn('twelve-agent', text)
+        self.assertIn('baseline', text)
+        self.assertFalse(plan['execution_enabled'])
+
+    def test_ceo_validator_rejects_incomplete_roadmap(self):
+        plan = client.build_plan('Create a roadmap', department='ceo')
+        plan['weeks'][0]['tasks'].pop()
+        payload = {'message': {'content': json.dumps(plan)}}
+        with self.assertRaises(client.ModelResponseError):
+            client._parse_plan_result(payload, 'ceo', 'HQ CEO Playbook v1')
+
+    def test_ceo_validator_rejects_overlong_task_fields(self):
+        plan = client.build_plan('Create a roadmap', department='ceo')
+        plan['weeks'][0]['tasks'][0]['mitigation'] = 'This mitigation is much too long for the compact output contract'
+        payload = {'message': {'content': json.dumps(plan)}}
+        with self.assertRaises(client.ModelResponseError):
+            client._parse_plan_result(payload, 'ceo', 'HQ CEO Playbook v1')
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
@@ -105,6 +100,7 @@ class ModelClientTests(unittest.TestCase):
         self.assertEqual(plan['department'], 'marketing')
         self.assertEqual(len(plan['steps']), 2)
         self.assertFalse(plan['execution_enabled'])
+        self.assertEqual(plan['source'], 'local_ollama')
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
