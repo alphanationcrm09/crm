@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Local department planning runtime for Alpha Nation AI HQ.
 
-All eight roles use one local Ollama model. This is a planning assistant,
-not an autonomous action engine. No external business actions are available.
+The AI CEO uses a validated built-in playbook; seven specialist roles share one local Ollama model.
+This is a planning assistant, not an autonomous action engine. No external business actions are available.
 """
 from __future__ import annotations
 import argparse
@@ -13,19 +13,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from model_client import build_plan, check_model, ModelUnavailable, ModelResponseError
 
 AGENTS = {
-    "ceo": {"name": "AI CEO", "department": None, "mission": "Prioritize company-wide work and coordinate departments."},
+    "ceo": {"name": "AI CEO", "department": "ceo", "mission": "Prioritize company-wide work and coordinate departments."},
     "marketing": {"name": "Marketing & Growth", "department": "marketing", "mission": "SEO, content, website conversion and campaign analysis."},
     "acquisition": {"name": "Sales & Acquisition", "department": "acquisition", "mission": "Buyer fit, lead quality and appointment process improvement."},
     "operations": {"name": "Operations", "department": "operations", "mission": "CRM quality, agent workflows, training and follow-up."},
     "finance": {"name": "Finance", "department": "finance", "mission": "Commission, payout, retention and reconciliation analysis."},
     "technology": {"name": "Technology", "department": "technology", "mission": "Software architecture, bugs, tests and deployment readiness."},
     "customer_care": {"name": "Customer Care", "department": "customer_care", "mission": "Support triage and customer-service draft preparation."},
-    "compliance": {"name": "Compliance & QA", "department": "compliance", "mission": "Consent, DNC, licensing, disclosures and quality checks."},
+    "compliance": {"name": "Compliance & QA", "department": "compliance", "mission": "Consent, DNC, licensing, disclosures and audit checks."},
 }
 
 def list_agents():
     return [
-        {"id": key, **value, "runtime": "shared_local_ollama", "execution_enabled": False}
+        { "id": key, **value, "runtime": ("built_in_ceo_playbook" if key == "ceo" else "shared_local_ollama"), "execution_enabled": False }
         for key, value in AGENTS.items()
     ]
 
@@ -63,7 +63,7 @@ def main():
             output = create_plan(" ".join(args.request), args.agent)
         print(json.dumps(output, indent=2, ensure_ascii=False))
     except (ModelUnavailable, ModelResponseError, ValueError) as exc:
-        parser.exit(2, "AI HQ: " + str(exc) + "\\n")
+        parser.exit(2, "AI HQ: " + str(exc) + "\n")
 
 if __name__ == "__main__":
     main()

@@ -12,6 +12,9 @@ class AgentRuntimeTests(unittest.TestCase):
     def test_eight_roles_are_registered(self):
         agents = runtime.list_agents()
         self.assertEqual(len(agents), 8)
+        self.assertEqual(agents[0]["department"], "ceo")
+        self.assertEqual(agents[0]["runtime"], "built_in_ceo_playbook")
+        self.assertTrue(all(agent["runtime"] == "shared_local_ollama" for agent in agents[1:]))
         self.assertTrue(all(agent["execution_enabled"] is False for agent in agents))
 
     @patch.object(runtime, "build_plan")
@@ -23,10 +26,10 @@ class AgentRuntimeTests(unittest.TestCase):
         self.assertFalse(result["execution_enabled"])
 
     @patch.object(runtime, "build_plan")
-    def test_ceo_plan_uses_company_wide_profile(self, mocked):
-        mocked.return_value = {"title": "Priorities", "department": "operations", "execution_enabled": False}
+    def test_ceo_plan_uses_explicit_ceo_profile(self, mocked):
+        mocked.return_value = {"title": "Priorities", "department": "ceo", "execution_enabled": False}
         result = runtime.create_plan("Review company priorities")
-        mocked.assert_called_once_with("Review company priorities", department=None)
+        mocked.assert_called_once_with("Review company priorities", department="ceo")
         self.assertEqual(result["agent_id"], "ceo")
 
     def test_unknown_agent_rejected(self):

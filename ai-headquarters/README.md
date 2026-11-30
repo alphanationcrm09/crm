@@ -14,8 +14,8 @@ The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo fil
 ## Current working capabilities
 
 - Responsive owner dashboard with eight department areas and a task selector for the AI CEO or any of the seven specialist planning roles.
-- Local eight-role planning runtime: AI CEO plus seven specialist role profiles sharing one Ollama model.
-- Department-specific planning prompts and model-output validation; all eight roles are selectable in the dashboard and plans are never auto-executed.
+- Eight selectable planning roles: the AI CEO uses a validated built-in company playbook; seven specialist roles use one shared local Ollama model.
+- Department-specific prompts and model-output validation for seven specialists; a deterministic, validated four-week playbook gives the CEO 20 actions with owners, deliverables, KPIs, risks and mitigations. All eight roles are selectable and planning-only.
 - Local browser task queue, keyword-based routing, status summary and clear-task control.
 - Separate CRM and Website Supabase sign-in panels.
 - CRM and Website aggregate-only Edge Function connectors.
@@ -35,7 +35,7 @@ An ACTIVE function status does not prove a successful browser sign-in or a corre
 
 ## AI agent runtime status
 
-The eight departments have role-specific planning profiles in `agent_runtime.py`, sharing one local Ollama model. This is not eight independent autonomous agents and is not a cloud runtime. The runtime is planning-only, restricts Ollama to localhost, validates department output and never executes business actions. Ollama availability and the configured model must be checked on the machine that will host the runtime.
+The eight departments are selectable in `agent_runtime.py`. The CEO uses a built-in, validated operating playbook so its 30-day roadmap does not depend on slow long-form inference. The seven specialist departments share one local Ollama model; this is not eight separate models and is not a cloud runtime. Every role is planning-only, the Ollama adapter is restricted to localhost, department output is validated, and no business actions are executed.
 
 Windows setup: run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Start-AlphaNationAI.ps1` from this folder to verify prerequisites, create a private local token and start the bridge. The launcher opens the token file in Notepad for entry into the dashboard.
 

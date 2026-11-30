@@ -33,24 +33,90 @@ class ModelClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             client.check_model()
 
+    @patch.object(client, '_post')
+    @patch.object(client, '_settings', side_effect=AssertionError('CEO playbook must not depend on Ollama'))
+    def test_ceo_returns_four_weeks_and_twenty_tasks_without_ollama(self, settings_mock, post_mock):
+        plan = client.build_plan('Create a practical 30-day execution roadmap', department='ceo')
+        self.assertEqual(len(plan['weeks']), 4)
+        self.assertEqual(sum(len(week['tasks']) for week in plan['weeks']), 20)
+        self.assertFalse(plan['execution_enabled'])
+        self.assertEqual(plan['source'], 'structured_playbook')
+        self.assertEqual(plan['engine'], 'built_in_ceo_playbook')
+        post_mock.assert_not_called()
+        settings_mock.assert_not_called()
+
+    def test_ceo_tasks_include_all_required_fields_and_compact_values(self):
+        plan = client.build_plan('Prioritize direct buyers and approved policies', department='ceo')
+        required = ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation')
+        for week in plan['weeks']:
+            self.assertEqual(len(week['tasks']), 5)
+            for task in week['tasks']:
+                self.assertEqual(set(task), set(required))
+                self.assertTrue(all(isinstance(task[field], str) and task[field].strip() for field in required))
+                self.assertLessEqual(len(task['task'].split()), 8)
+                self.assertLessEqual(len(task['owner'].split()), 3)
+                self.assertLessEqual(len(task['deliverable'].split()), 5)
+                self.assertLessEqual(len(task['kpi'].split()), 5)
+                self.assertLessEqual(len(task['risk'].split()), 4)
+                self.assertLessEqual(len(task['mitigation'].split()), 5)
+
+    def test_ceo_playbook_names_unknowns_and_approval_gates(self):
+        plan = client.build_plan('Create a 30-day plan', department='ceo')
+        self.assertTrue(plan['missing_information'])
+        self.assertTrue(plan['owner_decisions'])
+        self.assertTrue(plan['approvals'])
+        text = json.dumps(plan).lower()
+        self.assertIn('direct-buyer', text)
+        self.assertIn('twelve-agent', text)
+        self.assertIn('baseline', text)
+        self.assertFalse(plan['execution_enabled'])
+
+    def test_ceo_validator_rejects_incomplete_roadmap(self):
+        plan = client.build_plan('Create a roadmap', department='ceo')
+        plan['weeks'][0]['tasks'].pop()
+        payload = {'message': {'content': json.dumps(plan)}}
+        with self.assertRaises(client.ModelResponseError):
+            client._parse_plan_result(payload, 'ceo', 'HQ CEO Playbook v1')
+
+    def test_ceo_validator_rejects_overlong_task_fields(self):
+        plan = client.build_plan('Create a roadmap', department='ceo')
+        plan['weeks'][0]['tasks'][0]['mitigation'] = 'This mitigation is much too long for the compact output contract'
+        payload = {'message': {'content': json.dumps(plan)}}
+        with self.assertRaises(client.ModelResponseError):
+            client._parse_plan_result(payload, 'ceo', 'HQ CEO Playbook v1')
+
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
-    def test_plan_is_validated_and_never_executable(self, mocked):
-        mocked.return_value = {'message': {'content': json.dumps({'title': 'SEO review', 'summary': 'Review the site', 'department': 'marketing', 'steps': ['Review pages'], 'approvals': []})}}
-        plan = client.build_plan('Review website SEO')
+    def test_specialist_plan_remains_department_scoped(self, mocked):
+        specialist = {
+            'title': 'SEO audit plan',
+            'summary': 'Review the public website and prepare an SEO backlog.',
+            'department': 'marketing',
+            'steps': ['Review page titles and descriptions.', 'Prepare prioritized keyword recommendations.'],
+            'approvals': ['Owner review before publishing changes.'],
+        }
+        mocked.return_value = {'message': {'content': json.dumps(specialist)}}
+        plan = client.build_plan('Review Alpha Nation SEO', department='marketing')
+        self.assertEqual(plan['department'], 'marketing')
+        self.assertEqual(len(plan['steps']), 2)
         self.assertFalse(plan['execution_enabled'])
         self.assertEqual(plan['source'], 'local_ollama')
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
-    def test_invalid_department_rejected(self, mocked):
-        mocked.return_value = {'message': {'content': json.dumps({'title': 'X', 'summary': 'Y', 'department': 'payments', 'steps': ['Do it'], 'approvals': []})}}
+    def test_wrong_department_rejected(self, mocked):
+        specialist = {'title': 'X', 'summary': 'Y', 'department': 'payments', 'steps': ['Do it'], 'approvals': []}
+        mocked.return_value = {'message': {'content': json.dumps(specialist)}}
         with self.assertRaises(client.ModelResponseError):
-            client.build_plan('Do something')
+            client.build_plan('Do something', department='marketing')
 
     def test_empty_request_rejected(self):
         with self.assertRaises(ValueError):
             client.build_plan(' ')
+
+    def test_oversized_request_rejected(self):
+        with self.assertRaises(ValueError):
+            client.build_plan('x' * (client.MAX_OWNER_REQUEST + 1), department='ceo')
 
 if __name__ == '__main__':
     unittest.main()

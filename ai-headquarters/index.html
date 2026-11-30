@@ -29,7 +29,7 @@ h1{font-size:clamp(28px,4vw,43px);line-height:1.08;margin:8px 0;color:var(--navy
 .hero p{color:var(--muted);margin:9px 0 0;max-width:660px}
 .date{color:var(--muted);font-size:12px;text-align:right}
 .grid{display:grid;gap:14px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 8px 24px #142B4A0A}
 .statlabel{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em}
 .statvalue{font-size:29px;font-weight:760;margin:8px 0 2px;color:var(--navy);letter-spacing:-.03em}
@@ -131,6 +131,25 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 @keyframes pageIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.navbar{overflow-x:auto;padding:6px 0;gap:2px}.nav-link{white-space:nowrap;padding:9px 11px}.page-intro h1{font-size:27px}.page-surface{padding:16px}}
 
+
+/* Structured AI CEO roadmap presentation */
+#aiPlan{display:grid;gap:12px;line-height:1.55}
+.ai-plan-title{font-size:17px;color:var(--navy);line-height:1.3}
+.ai-plan-week{border:1px solid var(--line);border-radius:12px;padding:14px;background:#FAFBFD}
+.ai-plan-week h3{margin:0 0 5px;color:var(--navy);font-size:14px}
+.ai-plan-objective{margin:0 0 11px;color:var(--soft);font-size:12px}
+.ai-plan-tasks{display:grid;gap:8px}
+.ai-plan-task{border:1px solid #E5EAF0;border-radius:9px;padding:11px;background:#fff}
+.ai-plan-task>strong{display:block;margin:0 0 7px;color:var(--navy);font-size:12px}
+.ai-plan-task p{display:grid;grid-template-columns:92px minmax(0,1fr);gap:5px;margin:4px 0;font-size:11px;color:var(--soft)}
+.ai-plan-task p span:first-child{font-weight:750;color:var(--navy)}
+.ai-plan-section{border-top:1px solid var(--line);padding-top:8px}
+.ai-plan-section h4{font-size:12px;margin:0 0 6px;color:var(--navy)}
+.ai-plan-section ul{margin:0;padding-left:19px}
+.ai-plan-section li{font-size:11px;margin:4px 0;color:var(--soft)}
+.ai-plan-notice{color:var(--muted)}
+@media(max-width:560px){.ai-plan-task p{grid-template-columns:1fr;gap:1px}}
+
 </style>
 </head>
 <body>
@@ -145,26 +164,27 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <path d="M51 142 L83 157 L90 178 L66 166 Z" fill="#F4F8FC"/>
 <path d="M169 142 L137 157 L130 178 L154 166 Z" fill="#F4F8FC"/>
 </svg></div><div class="brand-copy"><strong>ALPHA NATION</strong><small>AI HEADQUARTERS · OWNER COMMAND CENTRE</small></div></div>
- <div class="topright"><span class="pill" id="connectionSummary">Read-only systems · Checking…</span><button class="secondary" id="clearTasks" type="button">Clear demo tasks</button></div>
+ <div class="topright"><span class="pill">Owner access · private</span><button class="secondary" id="clearTasks" type="button">Clear demo tasks</button></div>
 </header>
 <nav class="navbar" aria-label="Main navigation">
 <button class="nav-link" data-page="dashboard" aria-current="page">Overview</button>
 <button class="nav-link" data-page="crm">CRM</button>
 <button class="nav-link" data-page="website">Website</button>
 <button class="nav-link" data-page="connections">Connections</button>
+<button class="nav-link" data-page="local-ai">Local AI</button>
 </nav>
 <div id="hq-pages">
 <section class="hq-page active" id="page-dashboard"></section>
 <section class="hq-page" id="page-crm"></section>
 <section class="hq-page" id="page-website"></section>
 <section class="hq-page" id="page-connections"></section>
+<section class="hq-page" id="page-local-ai"></section>
 </div>
 <section class="hero"><div><div class="eyebrow">Owner command centre</div><h1>Hey Khanum, welcome!</h1><p>Your Alpha Nation headquarters is ready. Here is your company overview.</p></div><div class="date" id="today"></div></section>
-<div class="notice" id="integrationNotice"><strong>Secure integration mode:</strong> CRM and Website connections are available after authorized staff sign-in. AI agents remain inactive until a model runtime and department permissions are configured. Tasks entered here stay in this browser only.</div>
+
 <section class="grid stats">
  <article class="card"><div class="statlabel">Departments designed</div><div class="statvalue">8</div><div class="statnote">CEO plus seven specialist departments</div></article>
  <article class="card"><div class="statlabel">AI roles available</div><div class="statvalue" id="aiRoleCount">0 / 8</div><div class="statnote" id="aiRoleNote">Connect the local model to activate planning roles</div></article>
- <article class="card"><div class="statlabel">Connected systems</div><div class="statvalue" id="connectedSystems">0</div><div class="statnote" id="connectedSystemsNote">No read-only integrations connected</div></article>
  <article class="card"><div class="statlabel">Demo tasks created</div><div class="statvalue" id="taskCount">0</div><div class="statnote">Stored locally in this browser</div></article>
 </section>
 
@@ -208,7 +228,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <section class="grid main">
  <div class="grid">
   <article class="card"><div class="sectionhead"><h2>AI departments</h2><span>Planned structure</span></div><div class="grid departments">
-   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">Offline · awaiting local model</div></div></div>
+   <div class="dept"><div class="ico">✦</div><div><h3>AI CEO · Central brain</h3><p>Receives goals, delegates tasks, checks results and reports to the owner.</p><div class="status build" data-agent-status="ceo">CEO playbook built in · seven specialists require local model</div></div></div>
    <div class="dept"><div class="ico">↗</div><div><h3>Marketing & Growth</h3><p>SEO audits, content drafts, social planning and campaign analysis.</p><div class="status build" data-agent-status="marketing">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">◎</div><div><h3>Sales & Acquisition</h3><p>Buyer research, inquiry intake, lead organization and appointment routing.</p><div class="status build" data-agent-status="acquisition">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">▦</div><div><h3>Operations</h3><p>CRM quality checks, agent coordination, buyer updates and follow-up queues.</p><div class="status build" data-agent-status="operations">Offline · awaiting local model</div></div></div>
@@ -217,7 +237,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    <div class="dept"><div class="ico">✉</div><div><h3>Customer Care</h3><p>Support triage and approved customer communication drafts.</p><div class="status build" data-agent-status="customer_care">Offline · awaiting local model</div></div></div>
    <div class="dept"><div class="ico">✓</div><div><h3>Compliance & QA</h3><p>Consent, DNC, licensing, disclosure and audit checks.</p><div class="status build" data-agent-status="compliance">Offline · awaiting local model</div></div></div>
   </div></article>
-  <article class="card command"><div class="sectionhead"><h2>Assign a task to an AI department</h2><span>Local task list only</span></div><p class="muted">Choose a role and enter a work request. The connected local model prepares a plan only; nothing is automatically executed. Tasks remain in this browser.</p><label for="agentSelect" class="muted">Department role</label><select id="agentSelect" style="width:100%;margin:7px 0 10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit"><option value="ceo">AI CEO · Company-wide planning</option><option value="marketing">Marketing & Growth</option><option value="acquisition">Sales & Acquisition</option><option value="operations">Operations</option><option value="finance">Finance</option><option value="technology">Technology</option><option value="customer_care">Customer Care</option><option value="compliance">Compliance & QA</option></select><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="500" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask selected role</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
+  <article class="card command"><div class="sectionhead"><h2>Assign a task to an AI department</h2><span>Local task list only</span></div><p class="muted">Choose a role and enter a work request. The connected local model prepares a plan only; nothing is automatically executed. Tasks remain in this browser.</p><label for="agentSelect" class="muted">Department role</label><select id="agentSelect" style="width:100%;margin:7px 0 10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit"><option value="ceo">AI CEO · Company-wide planning</option><option value="marketing">Marketing & Growth</option><option value="acquisition">Sales & Acquisition</option><option value="operations">Operations</option><option value="finance">Finance</option><option value="technology">Technology</option><option value="customer_care">Customer Care</option><option value="compliance">Compliance & QA</option></select><form class="commandbox" id="taskForm"><input id="taskInput" maxlength="1600" placeholder="Example: Review website SEO and prepare an audit" required><button type="submit">Ask selected role</button></form><div id="aiPlan" class="empty" aria-live="polite"></div><div class="tasklist" id="taskList"><div class="empty">No demo tasks yet. Add one above to test the task queue.</div></div></article>
  </div>
  <aside class="grid">
   <article class="card"><div class="sectionhead"><h2>Owner approvals</h2><span>Safety policy</span></div>
@@ -229,10 +249,10 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   <article class="card"><div class="sectionhead"><h2>Build sequence</h2><span>Milestones</span></div>
    <div class="approval"><div><strong>01 · Dashboard & secure integrations</strong><small>Prototype and read-only connectors</small></div><span class="tag">Built · verification pending</span></div>
    <div class="approval"><div><strong>02 · Local AI bridge</strong><small>Loopback-only API, private token and Windows launcher</small></div><span class="tag">Runtime verification pending</span></div>
-   <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>Shared local model · planning only</small></div><span class="tag">8 selectable roles · connection pending</span></div>
+   <div class="approval"><div><strong>03 · AI CEO + seven roles</strong><small>CEO playbook + seven specialists · planning only</small></div><span class="tag">8 selectable roles · connection pending</span></div>
    <div class="approval"><div><strong>04 · Shared cloud task registry</strong><small>Requires separate secure storage design</small></div><span class="tag">Not provisioned</span></div>
   </article>
-  <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on local keyword routing</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
+  <article class="card"><div class="sectionhead"><h2>Daily operations report</h2><span>Browser demo data</span></div><div class="approval"><div><strong>Total tasks</strong><small>Local tasks entered in this browser</small></div><span class="tag" id="reportTotal">0</span></div><div class="approval"><div><strong>Queued tasks</strong><small>Not yet completed</small></div><span class="tag" id="reportQueued">0</span></div><div class="approval"><div><strong>Completed tasks</strong><small>Human-marked only</small></div><span class="tag" id="reportCompleted">0</span></div><div class="approval"><div><strong>Departments with tasks</strong><small>Based on the selected department role</small></div><span class="tag" id="reportDepartments">0</span></div><p class="muted" style="font-size:10px;margin:10px 0 0">This is a local demo summary, not company performance reporting. Sales, revenue and customer records are not connected.</p></article>
   <article class="card"><div class="sectionhead"><h2>System health</h2><span>Current prototype</span></div><div class="approval"><div><strong>Dashboard interface</strong><small>Static frontend</small></div><span class="status ready">Available</span></div><div class="approval"><div><strong>Local AI model</strong><small id="aiModelDetail">Ollama runtime not connected</small></div><span class="status build" id="aiModelStatus">Not connected</span></div><div class="approval"><div><strong>Business databases</strong><small id="databaseDetail">Read-only aggregate connections</small></div><span class="status build" id="databaseStatus">Not connected</span></div></article>
  </aside>
 </section>
@@ -247,7 +267,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  function departmentFor(text){const s=text.toLowerCase();const map={technology:['website','code','github','cloudflare','deploy','bug','software','test'],marketing:['seo','marketing','content','social','keyword','campaign'],acquisition:['buyer','lead','prospect','appointment','inquiry'],operations:['crm','policy','agent','carrier','follow-up','follow up'],finance:['commission','payout','invoice','revenue','payment','chargeback','retention'],customer_care:['support','thank-you','thank you','reminder','customer message'],compliance:['consent','dnc','do not call','license','licensing','opt-out','opt out']};let best='operations',score=0;Object.entries(map).forEach(([dept,words])=>{const n=words.filter(w=>s.includes(w)).length;if(n>score){best=dept;score=n;}});return best;}
  function render(){ $('taskCount').textContent=tasks.length;const list=$('taskList');list.innerHTML='';if(!tasks.length){list.innerHTML='<div class="empty">No demo tasks yet. Add one above to test the task queue.</div>';}tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';const dot=document.createElement('span');dot.className='dot';const body=document.createElement('div');const title=document.createElement('strong');title.textContent=t.text;const meta=document.createElement('small');meta.textContent='Local demo task · Department: '+(t.department||'operations')+' · '+(t.status||'queued')+' · '+new Date(t.created).toLocaleString();body.append(title,meta);const remove=document.createElement('button');remove.className='secondary';remove.type='button';remove.textContent='Remove';remove.style.padding='5px 8px';remove.style.fontSize='10px';remove.addEventListener('click',()=>{tasks.splice(i,1);save();});row.append(dot,body,remove);list.append(row);});const queued=tasks.filter(t=>(t.status||'queued')==='queued').length;const completed=tasks.filter(t=>t.status==='completed').length;const activeDepts=new Set(tasks.map(t=>t.department||'operations'));$('reportTotal').textContent=tasks.length;$('reportQueued').textContent=queued;$('reportCompleted').textContent=completed;$('reportDepartments').textContent=activeDepts.size;}
  function save(){try{localStorage.setItem(key,JSON.stringify(tasks));}catch(_){}render();}
- $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole==='ceo'?departmentFor(text):selectedRole,status:'queued',created:new Date().toISOString()});save();});
+ $('taskForm').addEventListener('submit',e=>{e.preventDefault();const text=$('taskInput').value.trim();if(!text)return;const selectedRole=$('agentSelect')?.value||'ceo';tasks.unshift({text,department:selectedRole,status:'queued',created:new Date().toISOString()});save();});
  $('clearTasks').addEventListener('click',()=>{tasks=[];save();});
  render();
 })();
@@ -260,16 +280,12 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   const connected=event?.detail?.connected||{};
   const count=Object.keys(names).filter(key=>connected[key]).length;
   for(const key of Object.keys(names)){const card=document.getElementById("connect-"+key)?.closest(".connection-card");if(card)card.classList.toggle("is-connected",Boolean(connected[key]));}
-  const summary=document.getElementById("connectionSummary");
-  const notice=document.getElementById("integrationNotice");
   const systems=document.getElementById("connectedSystems");
   const systemsNote=document.getElementById("connectedSystemsNote");
   const dbStatus=document.getElementById("databaseStatus");
   const dbDetail=document.getElementById("databaseDetail");
   if(systems)systems.textContent=String(count);
   if(systemsNote)systemsNote.textContent=count===2?"CRM and Website · read-only":count===1?"1 read-only integration connected":"No read-only integrations connected";
-  if(summary)summary.textContent=count===2?"2 read-only systems connected":count===1?"1 read-only system connected":"No systems connected";
-  if(notice)notice.innerHTML="<strong>Secure integration mode:</strong> "+(count===2?"CRM and Website are connected for read-only aggregate reporting.":count===1?"One business system is connected for read-only aggregate reporting.":"Sign in to connect CRM and Website.")+" These read-only integrations are separate from the local AI runtime. No customer-level records are sent to a model. Tasks entered here stay in this browser only.";
   if(dbStatus)dbStatus.textContent=count?"Connected · aggregate only":"Not connected";
   if(dbDetail)dbDetail.textContent=count?"Read-only aggregate connections · "+count+" of 2":"Read-only connections not active";
  }
@@ -295,13 +311,13 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const setStatus=(message,kind='muted')=>{status.textContent=message;status.dataset.kind=kind;};
  function setRuntimeState(isConnected, model=''){
   roleCount.textContent=isConnected?'8 / 8':'0 / 8';
-  roleNote.textContent=isConnected?'Eight planning roles responding through one shared local model':'Local model offline · roles cannot generate plans';
+  roleNote.textContent=isConnected?'CEO uses the built-in playbook; seven specialists use one shared local model':'Local model offline · roles cannot generate plans';
   document.querySelectorAll('[data-agent-status]').forEach(node=>{
-   node.textContent=isConnected?'Ready · planning only':'Offline · awaiting local model';
+   node.textContent=isConnected?'Ready · planning only':(node.dataset.agentStatus==='ceo'?'Ready · built-in playbook':'Offline · awaiting local model');
    node.className=isConnected?'status ready':'status build';
   });
   if(modelStatus){modelStatus.textContent=isConnected?'Connected · 8 roles available':'Not connected';modelStatus.className=isConnected?'status ready':'status build';}
-  if(modelDetail)modelDetail.textContent=isConnected?'Local Ollama · '+model+' · planning only':'Ollama runtime not connected';
+  if(modelDetail)modelDetail.textContent=isConnected?'Local Ollama · '+model+' · seven specialist roles; CEO playbook':'Ollama runtime not connected';
  }
  async function api(path,options={}){
   const response=await fetch('http://127.0.0.1:8765'+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(options.headers||{})}});
@@ -319,7 +335,7 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
    if(!Array.isArray(data.agents)||data.agents.length!==8||data.execution_enabled!==false)throw new Error('The local role registry failed validation.');
    availableAgents=data.agents;
    agents.replaceChildren();
-   const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · '+data.agents.length+' planning roles · one shared model';agents.append(note);
+   const note=document.createElement('p');note.textContent='Local model ready · '+health.configured_model+' · seven specialist roles; CEO playbook built in';agents.append(note);
    for(const agent of data.agents){const line=document.createElement('p');line.textContent=agent.name+' · '+agent.mission;agents.append(line);}
    connected=true;setRuntimeState(true,health.configured_model);setStatus('Connected · local model verified · planning only','ok');
   }catch(error){connected=false;token='';availableAgents=[];setRuntimeState(false);setStatus(error.message||'Local AI is unavailable.','error');}
@@ -335,14 +351,49 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
   try{
    const result=await api('/plan',{method:'POST',body:JSON.stringify({agent:selectedAgent,request})});
    planBox.replaceChildren();
-   const role=document.createElement('small');role.textContent='Assigned role: '+(selectedProfile?.name||selectedAgent)+' · Model: '+result.model;
-   const title=document.createElement('strong');title.textContent=result.title;
+   const role=document.createElement('small');role.textContent='Assigned role: '+(selectedProfile?.name||selectedAgent)+' · Engine: '+(result.engine==='built_in_ceo_playbook'?'HQ CEO Playbook':result.model);
+   const title=document.createElement('strong');title.className='ai-plan-title';title.textContent=result.title;
    const summary=document.createElement('p');summary.textContent=result.summary;
-   const list=document.createElement('ol');for(const step of result.steps){const li=document.createElement('li');li.textContent=step;list.append(li);}
-   const approvals=document.createElement('p');approvals.textContent=result.approvals.length?'Human review: '+result.approvals.join('; '):'No additional approvals identified by the model; owner review is still required.';
-   const notice=document.createElement('small');notice.textContent='Planning only. No business action was executed.';
-   planBox.append(role,title,summary,list,approvals,notice);
-  }catch(error){planBox.textContent=error.message||'AI plan failed.';connected=false;setRuntimeState(false);setStatus('Connection lost · reconnect required','error');}
+   planBox.append(role,title,summary);
+   function addPlanList(heading,items){
+    if(!Array.isArray(items)||!items.length)return;
+    const section=document.createElement('section');section.className='ai-plan-section';
+    const h=document.createElement('h4');h.textContent=heading;section.append(h);
+    const list=document.createElement('ul');
+    for(const item of items){const li=document.createElement('li');li.textContent=item;list.append(li);}
+    section.append(list);planBox.append(section);
+   }
+   if(Array.isArray(result.weeks)){
+    for(const week of result.weeks){
+     const weekCard=document.createElement('section');weekCard.className='ai-plan-week';
+     const h=document.createElement('h3');h.textContent=week.label;weekCard.append(h);
+     const objective=document.createElement('p');objective.className='ai-plan-objective';objective.textContent=week.objective;weekCard.append(objective);
+     const tasks=document.createElement('div');tasks.className='ai-plan-tasks';
+     week.tasks.forEach((task,index)=>{
+      const card=document.createElement('article');card.className='ai-plan-task';
+      const taskTitle=document.createElement('strong');taskTitle.textContent=(index+1)+'. '+task.task;card.append(taskTitle);
+      for(const [label,value] of [['Owner',task.owner],['Deliverable',task.deliverable],['KPI',task.kpi],['Risk',task.risk],['Mitigation',task.mitigation]]){
+       const line=document.createElement('p');const key=document.createElement('span');key.textContent=label+': ';
+       const content=document.createElement('span');content.textContent=value;line.append(key,content);card.append(line);
+      }
+      tasks.append(card);
+     });
+     weekCard.append(tasks);planBox.append(weekCard);
+    }
+    addPlanList('Owner decisions',result.owner_decisions);
+    addPlanList('Information still needed',result.missing_information);
+   }else{
+    const list=document.createElement('ol');for(const step of (result.steps||[])){const li=document.createElement('li');li.textContent=step;list.append(li);}
+    planBox.append(list);
+   }
+   addPlanList('Human approvals',result.approvals);
+   const notice=document.createElement('small');notice.className='ai-plan-notice';notice.textContent='Planning only. No business action was executed.';
+   planBox.append(notice);
+  }catch(error){
+   planBox.textContent='Plan generation failed: '+(error.message||'Unknown local model error')+'. The local AI connection will be checked before changing its status.';
+   try{await api('/health');setStatus('Connected · plan generation needs review or retry','error');}
+   catch(_){connected=false;setRuntimeState(false);setStatus('Connection lost · reconnect required','error');}
+  }
  });
 })();
 </script>
@@ -351,15 +402,14 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
 <script>
 (function(){
  const byId=id=>document.getElementById(id);
- const pages={dashboard:byId('page-dashboard'),crm:byId('page-crm'),website:byId('page-website'),connections:byId('page-connections')};
+ const pages={dashboard:byId('page-dashboard'),crm:byId('page-crm'),website:byId('page-website'),connections:byId('page-connections'),'local-ai':byId('page-local-ai')};
  const move=(id,page)=>{const node=byId(id);if(node)pages[page].append(node);};
- move('integrationNotice','dashboard');
  const hero=document.querySelector('.hero');if(hero)pages.dashboard.prepend(hero);
  const notice=byId('integrationNotice');if(notice)pages.dashboard.append(notice);
  const stats=document.querySelector('.stats');if(stats)pages.dashboard.append(stats);
- move('localAiPanel','dashboard');
+
  const main=document.querySelector('.grid.main');if(main)pages.dashboard.append(main);
- move('integration-panel','connections');
+
  function pageIntro(page,kicker,title,description){
   const intro=document.createElement('header');intro.className='page-intro';
   const left=document.createElement('div');const k=document.createElement('div');k.className='page-kicker';k.textContent=kicker;
@@ -377,6 +427,9 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  addBusinessPage('crm','CRM intelligence','Policy operations and approved aggregate reporting','crm');
  addBusinessPage('website','Website performance','Inbound inquiries and appointment activity','website');
  pageIntro('connections','System access','Connections','Manage secure sign-in for Alpha Nation business systems.');
+ move('integration-panel','connections');
+ pageIntro('local-ai','Private model runtime','Local AI','Connect and manage the Ollama model running on your Windows computer.');
+ move('localAiPanel','local-ai');
  const panel=byId('integration-panel');if(panel){const p=panel.querySelector(':scope > p');if(p)p.textContent='Connect each Supabase project once. Sessions restore after refresh in this browser tab. Closing the tab ends the session; passwords are never stored.';}
  const nav=[...document.querySelectorAll('.nav-link')];
  function show(name){Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));nav.forEach(btn=>{if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});}

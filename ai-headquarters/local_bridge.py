@@ -10,7 +10,7 @@ from model_client import build_plan, check_model
 from agent_runtime import list_agents, AGENTS
 
 ALLOWED_ORIGIN = "https://alpha-nation-ai-hq.aalphanation.workers.dev"
-MAX_BODY = 6000
+MAX_BODY = 12000
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "AlphaNationLocalBridge/1.0"
@@ -89,8 +89,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(agent, str) or agent not in AGENTS:
                 self._json(400, {"error": "Unknown department role."})
                 return
-            if not isinstance(request, str) or not request.strip() or len(request) > 500:
-                self._json(400, {"error": "Request must contain 1 to 500 characters."})
+            if not isinstance(request, str) or not request.strip() or len(request) > 1600:
+                self._json(400, {"error": "Request must contain 1 to 1600 characters."})
                 return
             self._json(200, build_plan(request, department=AGENTS[agent]["department"]))
         except (ValueError, json.JSONDecodeError):
