@@ -49,9 +49,15 @@ class AIHQTaskRegistryMigrationTests(unittest.TestCase):
         self.assertNotIn("grant update on table public.ai_hq_task_events", NORMALIZED)
         self.assertNotIn("grant delete on table public.ai_hq_task_events", NORMALIZED)
 
-    def test_permissions_use_existing_ai_hq_profile_permissions(self):
-        for action in ("view", "edit", "approve"):
-            self.assertIn(f"public.can_crm('ai_hq', '{action}')", NORMALIZED)
+    def test_private_safe_ai_hq_helper_uses_existing_profile_permissions(self):
+        self.assertIn("create or replace function private.can_ai_hq(p_action text)", NORMALIZED)
+        self.assertIn("p.permissions -> 'ai_hq' ->> p_action", NORMALIZED)
+        self.assertIn("p.role = 'owner'", NORMALIZED)
+        self.assertIn("private.can_ai_hq('view')", NORMALIZED)
+        self.assertIn("private.can_ai_hq('edit')", NORMALIZED)
+        self.assertIn("private.can_ai_hq('approve')", NORMALIZED)
+        self.assertNotIn("public.can_crm('ai_hq'", NORMALIZED)
+        self.assertIn("grant usage on schema private to authenticated", NORMALIZED)
 
     def test_execution_is_locked_false_in_schema_and_write_policies(self):
         self.assertIn("constraint ai_hq_tasks_execution_locked check (execution_enabled = false)", NORMALIZED)
