@@ -79,6 +79,19 @@ class ModelClientTests(unittest.TestCase):
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
+    def test_ceo_rejects_overlong_task_fields_and_repairs_once(self, mocked):
+        invalid = ceo_plan()
+        invalid['weeks'][0]['tasks'][0]['mitigation'] = 'This mitigation is much too long for the compact output contract'
+        mocked.side_effect = [
+            {'message': {'content': json.dumps(invalid)}},
+            {'message': {'content': json.dumps(ceo_plan())}},
+        ]
+        result = client.build_plan('Create a concise 30-day roadmap', department='ceo')
+        self.assertEqual(mocked.call_count, 2)
+        self.assertFalse(result['execution_enabled'])
+
+    @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
+    @patch.object(client, '_post')
     def test_specialist_plan_remains_department_scoped(self, mocked):
         specialist = {
             'title': 'SEO audit plan',
