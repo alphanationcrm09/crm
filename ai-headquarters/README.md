@@ -26,6 +26,10 @@ The wolf emblem is an inline SVG vector mark in `index.html`. No raster logo fil
 - Cloudflare Access is required for the private owner console.
 
 
+## Secure website-to-CRM lead intake
+
+See [CRM-WEBSITE-LEAD-INGEST.md](./CRM-WEBSITE-LEAD-INGEST.md) for the HMAC-authenticated, idempotent consumer lead handoff, required runtime secrets, private reconciliation endpoint, and production verification gates. The ingestion function is source code only until configured and deployed; do not show CRM delivery as live before an end-to-end test.
+
 ## Customer-acquisition mission
 
 Alpha Nation AI is being developed to attract and capture US consumers for these existing campaigns: Life Insurance, Final Expense, Home Insurance, Mortgage Protection, Term Life Insurance, Whole Life Insurance, Auto Insurance, ACA Health Insurance, Medicare, Solar and Debt Settlement. Alpha Nation already has its website, CRM, buyer relationships and agent/carrier relationships; the AI HQ's commercial mission is consumer customer acquisition, not finding insurance buyers.
