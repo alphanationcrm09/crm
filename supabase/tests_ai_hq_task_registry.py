@@ -26,6 +26,12 @@ class AIHQTaskRegistryMigrationTests(unittest.TestCase):
         self.assertNotIn("grant all on table public.ai_hq_tasks", NORMALIZED)
         self.assertNotIn("grant all on table public.ai_hq_task_events", NORMALIZED)
 
+    def test_creator_and_assignee_visibility_requires_an_active_profile(self):
+        self.assertIn("p.active = true", NORMALIZED)
+        self.assertIn("from public.profiles p", NORMALIZED)
+        self.assertIn("created_by = (select auth.uid())", NORMALIZED)
+        self.assertIn("assigned_to = (select auth.uid())", NORMALIZED)
+
     def test_task_grants_are_limited_to_select_insert_update(self):
         self.assertIn(
             "grant select, insert, update on table public.ai_hq_tasks to authenticated",
