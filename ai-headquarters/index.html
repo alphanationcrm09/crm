@@ -29,7 +29,7 @@ h1{font-size:clamp(28px,4vw,43px);line-height:1.08;margin:8px 0;color:var(--navy
 .hero p{color:var(--muted);margin:9px 0 0;max-width:660px}
 .date{color:var(--muted);font-size:12px;text-align:right}
 .grid{display:grid;gap:14px}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 8px 24px #142B4A0A}
 .statlabel{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em}
 .statvalue{font-size:29px;font-weight:760;margin:8px 0 2px;color:var(--navy);letter-spacing:-.03em}
@@ -353,9 +353,9 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  const hero=document.querySelector('.hero');if(hero)pages.dashboard.prepend(hero);
  const notice=byId('integrationNotice');if(notice)pages.dashboard.append(notice);
  const stats=document.querySelector('.stats');if(stats)pages.dashboard.append(stats);
- move('localAiPanel','local-ai');
+
  const main=document.querySelector('.grid.main');if(main)pages.dashboard.append(main);
- move('integration-panel','connections');
+
  function pageIntro(page,kicker,title,description){
   const intro=document.createElement('header');intro.className='page-intro';
   const left=document.createElement('div');const k=document.createElement('div');k.className='page-kicker';k.textContent=kicker;
@@ -373,7 +373,9 @@ button.secondary{background:#FFFFFF;border-color:#D5DFE9;color:var(--navy);box-s
  addBusinessPage('crm','CRM intelligence','Policy operations and approved aggregate reporting','crm');
  addBusinessPage('website','Website performance','Inbound inquiries and appointment activity','website');
  pageIntro('connections','System access','Connections','Manage secure sign-in for Alpha Nation business systems.');
+ move('integration-panel','connections');
  pageIntro('local-ai','Private model runtime','Local AI','Connect and manage the Ollama model running on your Windows computer.');
+ move('localAiPanel','local-ai');
  const panel=byId('integration-panel');if(panel){const p=panel.querySelector(':scope > p');if(p)p.textContent='Connect each Supabase project once. Sessions restore after refresh in this browser tab. Closing the tab ends the session; passwords are never stored.';}
  const nav=[...document.querySelectorAll('.nav-link')];
  function show(name){Object.entries(pages).forEach(([key,node])=>node.classList.toggle('active',key===name));nav.forEach(btn=>{if(btn.dataset.page===name)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});}
