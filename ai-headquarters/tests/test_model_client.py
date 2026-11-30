@@ -172,4 +172,3 @@ class ModelClientTests(unittest.TestCase):
 if __name__ == '__main__':
     unittest.main()
 
-[executed on device: Bird (a3c06f5c-c92b-4d5d-aebd-5dc3ed35df51)]
