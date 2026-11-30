@@ -87,20 +87,71 @@ class ModelClientTests(unittest.TestCase):
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
-    def test_specialist_plan_remains_department_scoped(self, mocked):
+    def test_marketing_plan_has_four_weeks_and_eight_owned_tasks(self, mocked):
+        task = {
+            'task': 'Research high-intent buyer keywords',
+            'owner': 'Marketing & Growth',
+            'deliverable': 'Prioritized keyword map',
+            'kpi': 'Increase inquiries by 20% within 2 weeks',
+            'risk': 'Unverified search intent',
+            'mitigation': 'Validate with buyer interviews',
+        }
+        weeks = [
+            {'label': 'Week ' + str(i), 'objective': 'Build evidence before launch.', 'tasks': [dict(task) for _ in range(2)]}
+            for i in range(1, 5)
+        ]
         specialist = {
-            'title': 'SEO audit plan',
-            'summary': 'Review the public website and prepare an SEO backlog.',
-            'department': 'marketing',
-            'steps': ['Review page titles and descriptions.', 'Prepare prioritized keyword recommendations.'],
-            'approvals': ['Owner review before publishing changes.'],
+            'title': 'Marketing & Growth | 30-Day B2B Plan',
+            'summary': 'A buyer-focused plan with measured website and content work.',
+            'department': 'Marketing & Growth',
+            'weeks': weeks,
+            'owner_decisions': [],
+            'missing_information': [],
+            'approvals': [],
         }
         mocked.return_value = {'message': {'content': json.dumps(specialist)}}
-        plan = client.build_plan('Review Alpha Nation SEO', department='marketing')
+        plan = client.build_plan('Review Alpha Nation marketing', department='marketing')
         self.assertEqual(plan['department'], 'marketing')
-        self.assertEqual(len(plan['steps']), 2)
+        self.assertEqual(len(plan['weeks']), 4)
+        self.assertEqual(sum(len(week['tasks']) for week in plan['weeks']), 8)
+        self.assertEqual(plan['weeks'][0]['tasks'][0]['kpi'], 'Record baseline before setting target')
+        self.assertTrue(plan['owner_decisions'])
+        self.assertTrue(plan['missing_information'])
+        self.assertTrue(plan['approvals'])
         self.assertFalse(plan['execution_enabled'])
         self.assertEqual(plan['source'], 'local_ollama')
+        system_prompt = mocked.call_args.args[1]['messages'][0]['content']
+        self.assertIn('B2B acquisition', system_prompt)
+        self.assertIn('Do not publish', system_prompt)
+
+    @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
+    @patch.object(client, '_post')
+    def test_marketing_normalizes_invented_owner_titles(self, mocked):
+        task = {
+            'task': 'Research high-intent buyer keywords',
+            'owner': 'SEO Specialist',
+            'deliverable': 'Prioritized keyword map',
+            'kpi': 'Baseline keyword coverage',
+            'risk': 'Unverified search intent',
+            'mitigation': 'Validate with buyer interviews',
+        }
+        weeks = [
+            {'label': 'Week ' + str(i), 'objective': 'Build evidence before launch.', 'tasks': [dict(task) for _ in range(2)]}
+            for i in range(1, 5)
+        ]
+        specialist = {
+            'title': 'Marketing plan',
+            'summary': 'Test normalization of a model-generated job title.',
+            'department': 'Marketing & Growth',
+            'weeks': weeks,
+            'owner_decisions': [],
+            'missing_information': [],
+            'approvals': [],
+        }
+        mocked.return_value = {'message': {'content': json.dumps(specialist)}}
+        plan = client.build_plan('Review Alpha Nation marketing', department='marketing')
+        self.assertEqual(plan['department'], 'marketing')
+        self.assertEqual(plan['weeks'][0]['tasks'][0]['owner'], 'Marketing & Growth')
 
     @patch.dict(os.environ, {'ALPHA_OLLAMA_HOST': 'http://localhost:11434', 'ALPHA_OLLAMA_MODEL': 'qwen2.5:3b'})
     @patch.object(client, '_post')
@@ -108,7 +159,7 @@ class ModelClientTests(unittest.TestCase):
         specialist = {'title': 'X', 'summary': 'Y', 'department': 'payments', 'steps': ['Do it'], 'approvals': []}
         mocked.return_value = {'message': {'content': json.dumps(specialist)}}
         with self.assertRaises(client.ModelResponseError):
-            client.build_plan('Do something', department='marketing')
+            client.build_plan('Do something', department='operations')
 
     def test_empty_request_rejected(self):
         with self.assertRaises(ValueError):
@@ -120,3 +171,4 @@ class ModelClientTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

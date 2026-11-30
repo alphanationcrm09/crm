@@ -92,6 +92,94 @@ def _validate_ceo_plan(plan):
     _validate_string_list(plan, 'approvals', 0, 5)
     return plan
 
+def _validate_marketing_plan(plan):
+    """Normalize a small local model's weekly marketing plan into the dashboard contract."""
+    weeks = plan.get('weeks')
+    if not isinstance(weeks, list) or len(weeks) != 4:
+        raise ModelResponseError('Marketing & Growth must return exactly four weekly sections.')
+
+    allowed_owners = {
+        'Owner/CEO', 'Marketing & Growth', 'Sales & Acquisition',
+        'Technology', 'Compliance & QA', 'Operations', 'Finance/Admin', 'Customer Care'
+    }
+
+    def owner_role(value):
+        source = value.strip().lower() if isinstance(value, str) else ''
+        if any(word in source for word in ('sales', 'agency', 'buyer', 'relation')):
+            return 'Sales & Acquisition'
+        if any(word in source for word in ('tech', 'web', 'it support', 'developer')):
+            return 'Technology'
+        if any(word in source for word in ('compliance', 'legal', 'dnc')):
+            return 'Compliance & QA'
+        if any(word in source for word in ('operation', 'agent', 'dialer')):
+            return 'Operations'
+        if any(word in source for word in ('finance', 'budget', 'payout')):
+            return 'Finance/Admin'
+        if any(word in source for word in ('customer', 'support', 'service')):
+            return 'Customer Care'
+        if any(word in source for word in ('owner', 'ceo')):
+            return 'Owner/CEO'
+        return 'Marketing & Growth'
+
+    for index, week in enumerate(weeks, start=1):
+        if not isinstance(week, dict):
+            raise ModelResponseError('Marketing week ' + str(index) + ' is not an object.')
+        if not _is_text(week.get('label')):
+            week['label'] = 'Week ' + str(index)
+        if not _is_text(week.get('objective')):
+            week['objective'] = 'Complete the planned marketing work with owner review.'
+        tasks = week.get('tasks')
+        if not isinstance(tasks, list) or len(tasks) != 2:
+            raise ModelResponseError('Marketing week ' + str(index) + ' must contain exactly two tasks.')
+
+        for task_index, task in enumerate(tasks, start=1):
+            if not isinstance(task, dict):
+                raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is not an object.')
+            task['task'] = task.get('task') or task.get('action') or task.get('activity')
+            task['owner'] = task.get('owner') or task.get('responsible') or task.get('assigned_to')
+            task['deliverable'] = task.get('deliverable') or task.get('expected_deliverable') or task.get('output')
+            task['kpi'] = task.get('kpi') or task.get('metric') or task.get('success_measure') or 'Record baseline first'
+            task['risk'] = task.get('risk') or task.get('risk_factor') or 'Unverified market response'
+            task['mitigation'] = task.get('mitigation') or 'Human review before launch'
+
+            for field in ('task', 'owner', 'deliverable', 'kpi', 'risk', 'mitigation'):
+                if not _is_text(task.get(field)):
+                    raise ModelResponseError('Marketing week ' + str(index) + ', task ' + str(task_index) + ' is missing ' + field + '.')
+
+            task['owner'] = owner_role(task['owner'])
+            if task['owner'] not in allowed_owners:
+                task['owner'] = 'Marketing & Growth'
+
+            # Strip unsupported percentage/number targets when no baseline exists.
+            kpi = task['kpi']
+            if any(char.isdigit() for char in kpi) or '%' in kpi or 'percent' in kpi.lower():
+                task['kpi'] = 'Record baseline before setting target'
+
+    defaults = {
+        'owner_decisions': [
+            'Approve buyer-page positioning and scope.',
+            'Confirm budget ceiling before paid promotion.',
+            'Approve LinkedIn outreach before contact.'
+        ],
+        'missing_information': [
+            'Current website analytics and search baseline.',
+            'Verified buyer profile and approved proof points.',
+            'Marketing budget and permitted outreach scope.'
+        ],
+        'approvals': [
+            'Owner approval before publishing or website changes.',
+            'Compliance review of insurance-related marketing claims.',
+            'Owner approval before contacting prospects or spending.'
+        ]
+    }
+    for key, fallback in defaults.items():
+        if not isinstance(plan.get(key), list) or not plan[key]:
+            plan[key] = fallback
+        else:
+            _validate_string_list(plan, key, 0, 5)
+    return plan
+
+
 def _parse_plan_result(result, department, model):
     try:
         plan = json.loads(result['message']['content'])
@@ -99,7 +187,11 @@ def _parse_plan_result(result, department, model):
         raise ModelResponseError('The model did not return valid JSON.') from exc
     if not isinstance(plan, dict):
         raise ModelResponseError('The model plan must be a JSON object.')
-    if plan.get('department') != department:
+    if department == 'marketing':
+        # The selected department comes from the authenticated local bridge request.
+        # Do not let a model-generated display label override the selected role.
+        plan['department'] = 'marketing'
+    elif plan.get('department') != department:
         raise ModelResponseError('The model assigned the plan to a different department.')
     if not _is_text(plan.get('title')):
         raise ModelResponseError('The model plan is missing a title.')
@@ -107,6 +199,8 @@ def _parse_plan_result(result, department, model):
         raise ModelResponseError('The model plan is missing a summary.')
     if department == 'ceo':
         _validate_ceo_plan(plan)
+    elif department == 'marketing':
+        _validate_marketing_plan(plan)
     else:
         steps = plan.get('steps')
         if not isinstance(steps, list) or not 1 <= len(steps) <= 6 or not all(_is_text(item) for item in steps):
@@ -256,6 +350,24 @@ def build_plan(owner_request, department='ceo'):
             'Owner request: ' + owner_request
         )
         required_shape = 'exactly four weeks, exactly five tasks per week, and all six task fields'
+    elif department == 'marketing':
+        system = (
+            'You are Alpha Nation Marketing & Growth. Alpha Nation is a Pakistan-based BPO serving US Final Expense insurance buyers. '
+            'Focus on B2B acquisition of direct US buyers and agency relationships, not consumer policyholder lead generation. The existing website is consumer-facing; keep its quote journey separate and propose a distinct buyer inquiry path. '
+            'The 12-agent office is planned, not confirmed operating. Never invent staff, buyers, results, budgets, rankings, traffic or testimonials. Use only these owner roles: Owner/CEO, Marketing & Growth, Sales & Acquisition, Technology, Compliance & QA, Operations, Finance/Admin, Customer Care. '
+            'Return JSON only: title, summary, department, weeks, owner_decisions, missing_information, approvals. department is "marketing". weeks must have four objects with label, objective, tasks. Exactly two tasks per week. Each task has six non-empty strings: task, owner, deliverable, kpi, risk, mitigation. Word limits: task 9, owner 3, deliverable 6, kpi 7, risk 5, mitigation 6. '
+            'Week 1: buyer segments and positioning; audit consumer website and define separate B2B inquiry path. '
+            'Week 2: buyer-page draft and proof-based capability profile; SEO topics and content calendar. '
+            'Week 3: LinkedIn target research and unsent outreach drafts; draft B2B content and proposed SEO changes. '
+            'Week 4: define inquiry and conversion tracking; review assets with Sales, Technology and Compliance and prioritize next sprint. '
+            'Use baseline measures and formulas, not invented targets. If analytics is absent, say tracking must be added. '
+            'Do not publish, change the live website, message or contact anyone, buy ads or spend money. Keep everything planning-only. Do not invent departments or job titles.'
+        )
+        user_prompt = (
+            'Create an actionable 30-day B2B marketing plan for direct US Final Expense buyers. Cover buyer positioning, SEO, the separate buyer page, LinkedIn, content and measurement. '
+            'Return exactly four weeks, two tasks each, with owner, deliverable, KPI, risk and mitigation. Do not execute anything. Owner request: ' + owner_request
+        )
+        required_shape = 'four weeks, exactly two tasks per week, and six fields per task'
     else:
         system = (
             'You are Alpha Nation\'s operational planning assistant for a Pakistan-based BPO. '
@@ -291,13 +403,13 @@ def build_plan(owner_request, department='ceo'):
                 {'role': 'system', 'content': system + retry_note},
                 {'role': 'user', 'content': user_prompt},
             ],
-            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 1600, 'top_p': 0.85},
+            'options': {'temperature': 0.15, 'num_ctx': 4096, 'num_predict': 1200 if department == 'marketing' else 1600, 'top_p': 0.85},
         })
         try:
             return _parse_plan_result(result, department, model)
         except ModelResponseError as exc:
             last_error = exc
-    raise ModelResponseError('The local model returned an incomplete or invalid plan after one repair attempt.') from last_error
+    raise ModelResponseError('The local model returned an incomplete or invalid plan after one repair attempt: ' + str(last_error)) from last_error
 
 if __name__ == '__main__':
     import argparse
@@ -305,3 +417,4 @@ if __name__ == '__main__':
     parser.add_argument('command', choices=['check'])
     args = parser.parse_args()
     print(json.dumps(check_model(), indent=2))
+
