@@ -25,7 +25,7 @@ AGENTS = {
 
 def list_agents():
     return [
-        { "id": key, **value, "runtime": "shared_local_ollama", "execution_enabled": False }
+        { "id": key, **value, "runtime": ("built_in_ceo_playbook" if key == "ceo" else "shared_local_ollama"), "execution_enabled": False }
         for key, value in AGENTS.items()
     ]
 
