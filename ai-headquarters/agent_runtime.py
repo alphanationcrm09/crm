@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Local department planning runtime for Alpha Nation AI HQ.
 
-All eight roles use one local Ollama model. This is a planning assistant,
-not an autonomous action engine. No external business actions are available.
+The AI CEO uses a validated built-in playbook; seven specialist roles share one local Ollama model.
+This is a planning assistant, not an autonomous action engine. No external business actions are available.
 """
 from __future__ import annotations
 import argparse
