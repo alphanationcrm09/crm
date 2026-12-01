@@ -928,13 +928,13 @@ async function saveForm(p,e){
  if(profile?.role==="Team"){if(profile.team_id)data.team_id=profile.team_id;}
  if (data.team_id === "Null" || data.team_id === "null" || data.team_id === "undefined") data.team_id = null;
  if(p==="policies") normalizePolicyFinancialState(data);
- data.updated_at=new Date().toISOString();
+ const modulesWithUpdatedAt=new Set(["policies","applications","leads","buyers","teams"]);\n if(modulesWithUpdatedAt.has(p)) data.updated_at=new Date().toISOString();
  let r;
  if(editing){
    const id=editing.id;
    r=await db.from(c.table).update(data).eq("id",id);
    if(r.error){toast(`Unable to save ${c.title.toLowerCase()}: ${r.error.message}`,true);return}
-   const verify=await db.from(c.table).select("id,updated_at").eq("id",id).maybeSingle();
+   const verify=await db.from(c.table).select(modulesWithUpdatedAt.has(p)?"id,updated_at":"id").eq("id",id).maybeSingle();
    if(verify.error){toast(`${c.title.slice(0,-1)} save could not be verified: ${verify.error.message}`,true);return}
    if(!verify.data){toast(`${c.title.slice(0,-1)} was not updated. Your account may not have permission to edit this record.`,true);return}
  }else{
