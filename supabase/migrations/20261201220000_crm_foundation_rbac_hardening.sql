@@ -10,26 +10,28 @@ LANGUAGE sql
 IMMUTABLE
 SET search_path = pg_catalog
 AS $function$
-  SELECT COALESCE(
-    jsonb_typeof(p_permissions) = 'object'
-    AND NOT EXISTS (
+  SELECT CASE
+    WHEN p_permissions IS NULL OR jsonb_typeof(p_permissions) <> 'object' THEN false
+    ELSE NOT EXISTS (
       SELECT 1
       FROM jsonb_each(p_permissions) AS sections(section_key, section_value)
       WHERE sections.section_key NOT IN (
         'policies', 'applications', 'leads', 'calls',
         'buyers', 'carriers', 'campaigns', 'quote_calculator'
       )
-      OR jsonb_typeof(sections.section_value) <> 'object'
-      OR EXISTS (
-        SELECT 1
-        FROM jsonb_each(sections.section_value) AS actions(action_key, action_value)
-        WHERE actions.action_key NOT IN ('view', 'create', 'update', 'delete')
-           OR jsonb_typeof(actions.action_value) <> 'boolean'
-      )
-      OR COALESCE((sections.section_value ->> 'delete')::boolean, false)
-    ),
-    false
-  );
+      OR CASE
+        WHEN jsonb_typeof(sections.section_value) <> 'object' THEN true
+        ELSE
+          EXISTS (
+            SELECT 1
+            FROM jsonb_each(sections.section_value) AS actions(action_key, action_value)
+            WHERE actions.action_key NOT IN ('view', 'create', 'update', 'delete')
+               OR jsonb_typeof(actions.action_value) <> 'boolean'
+          )
+          OR sections.section_value ->> 'delete' = 'true'
+      END
+    )
+  END;
 $function$;
 
 -- Owners retain full profile management. Admins can read the roster and
