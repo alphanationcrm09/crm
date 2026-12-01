@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 async function downloadModuleCSV(p){
  const c=configs[p];if(!c){toast("Module unavailable.",true);return}
- const r=await db.from(c.table).select(c.cols.map(x=>x[0]).join(",")).limit(5000);if(r.error){toast(r.error.message,true);return}
+ const r=p==="policies"?await db.rpc("get_policy_records"):await db.from(c.table).select(c.cols.map(x=>x[0]).join(",")).limit(5000);if(r.error){toast(r.error.message,true);return}
  const rows=r.data||[],headers=c.cols.map(x=>x[1]),fields=c.cols.map(x=>x[0]);
  const escCsv=v=>{const x=String(v??"").replace(/\r?\n/g," ");return /[",]/.test(x)?`"${x.replace(/"/g,'""')}"`:x};
  const csv=[headers.map(escCsv).join(","),...rows.map(row=>fields.map(f=>escCsv(row[f])).join(","))].join("\r\n");
