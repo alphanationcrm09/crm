@@ -1,0 +1,128 @@
+-- Keep Team users from seeing or overwriting policy chargeback amounts.
+-- Chargeback amounts are an internal finance field used by owner/admin reporting.
+
+CREATE OR REPLACE FUNCTION public.get_policy_records()
+RETURNS TABLE(
+  id uuid,
+  customer_name text,
+  state text,
+  carrier_id uuid,
+  buyer_id uuid,
+  campaign_id uuid,
+  product text,
+  plan_type text,
+  coverage_amount numeric,
+  premium numeric,
+  policy_number text,
+  effective_date date,
+  submitted_at timestamptz,
+  approved_at timestamptz,
+  approval_status text,
+  first_draft_date date,
+  first_draft_status text,
+  first_premium_amount numeric,
+  commission_status text,
+  agreed_payout numeric,
+  agreement_id uuid,
+  agreement_version integer,
+  commission_amount numeric,
+  chargeback_amount numeric,
+  retention_status text,
+  retention_month integer,
+  notes text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  team_id uuid,
+  phone text,
+  display_policy_id text,
+  premium_frequency text,
+  draft_schedule text,
+  retention_due_date date,
+  internal_notes text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT
+    p.id,
+    p.customer_name,
+    p.state,
+    p.carrier_id,
+    CASE WHEN public.is_admin_or_owner() THEN p.buyer_id ELSE NULL::uuid END,
+    p.campaign_id,
+    p.product,
+    p.plan_type,
+    p.coverage_amount,
+    p.premium,
+    p.policy_number,
+    p.effective_date,
+    p.submitted_at,
+    p.approved_at,
+    p.approval_status,
+    p.first_draft_date,
+    p.first_draft_status,
+    p.first_premium_amount,
+    p.commission_status,
+    CASE WHEN public.is_admin_or_owner() THEN p.agreed_payout ELSE NULL::numeric END,
+    CASE WHEN public.is_admin_or_owner() THEN p.agreement_id ELSE NULL::uuid END,
+    CASE WHEN public.is_admin_or_owner() THEN p.agreement_version ELSE NULL::integer END,
+    CASE WHEN public.is_admin_or_owner() THEN p.commission_amount ELSE NULL::numeric END,
+    CASE WHEN public.is_admin_or_owner() THEN p.chargeback_amount ELSE NULL::numeric END,
+    p.retention_status,
+    p.retention_month,
+    p.notes,
+    p.created_at,
+    p.updated_at,
+    p.team_id,
+    p.phone,
+    p.display_policy_id,
+    p.premium_frequency,
+    p.draft_schedule,
+    p.retention_due_date,
+    CASE WHEN public.is_admin_or_owner() THEN p.internal_notes ELSE NULL::text END
+  FROM public.policies AS p
+  WHERE public.can_crm('policies'::text, 'view'::text)
+    AND (
+      public.is_admin_or_owner()
+      OR p.team_id = public.my_team_id()
+    )
+  ORDER BY p.created_at DESC
+  LIMIT 5000;
+$function$;
+
+REVOKE ALL ON FUNCTION public.get_policy_records() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_policy_records() TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.protect_team_policy_private_fields()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+BEGIN
+  IF NOT public.is_admin_or_owner() THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.buyer_id := NULL;
+      NEW.agreed_payout := NULL;
+      NEW.agreement_id := NULL;
+      NEW.agreement_version := NULL;
+      NEW.commission_amount := NULL;
+      NEW.chargeback_amount := 0;
+      NEW.internal_notes := NULL;
+    ELSE
+      NEW.buyer_id := OLD.buyer_id;
+      NEW.agreed_payout := OLD.agreed_payout;
+      NEW.agreement_id := OLD.agreement_id;
+      NEW.agreement_version := OLD.agreement_version;
+      NEW.commission_amount := OLD.commission_amount;
+      NEW.chargeback_amount := OLD.chargeback_amount;
+      NEW.internal_notes := OLD.internal_notes;
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.protect_team_policy_private_fields() FROM PUBLIC, anon, authenticated;
