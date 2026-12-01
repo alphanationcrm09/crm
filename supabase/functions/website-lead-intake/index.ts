@@ -219,7 +219,7 @@ Deno.serve(async (request: Request) => {
   if (coverageAmount !== null && (!Number.isFinite(coverageAmount) || coverageAmount < 0 || coverageAmount > 10000000)) {
     return fail("Coverage amount is invalid.", 400);
   }
-  if (preferredDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(preferredDate)) return fail("Preferred date is invalid.", 400);
+  if (preferredDate && !/^\d{4}-\d{2}-\d{2}$/.test(preferredDate)) return fail("Preferred date is invalid.", 400);
 
   const row = {
     customer_name: name,
