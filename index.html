@@ -668,7 +668,7 @@ async function auditLogPage(){
     const ids=[...new Set(rows.map(x=>x.changed_by).filter(Boolean))];
     const [profilesRes,policiesRes,teamsRes]=await Promise.all([
       ids.length?db.from("profiles").select("id,full_name,email,team_id").in("id",ids):Promise.resolve({data:[],error:null}),
-      db.from("policies").select("id,customer_name,display_policy_id,team_id"),
+      db.rpc("get_policy_records"),
       db.from("teams").select("id,name")
     ]);
     const people=Object.fromEntries((profilesRes.data||[]).map(x=>[x.id,x]));
@@ -880,7 +880,7 @@ async function loadTable(p){
   data.sort((a,b)=>saleTime(b)-saleTime(a));
   function render(filter=""){
     const rows=data.filter(row=>JSON.stringify(row).toLowerCase().includes(filter.toLowerCase()));
-    $("tableArea").innerHTML=rows.length?`<table><thead><tr>${c.cols.map(x=>`<th>${esc(x[1])}</th>`).join("")}<th>Actions</th></tr></thead><tbody>${rows.map(row=>`<tr>${c.cols.map(x=>{let value=row[x[0]]??"";if(p==="policies"&&(x[0]==="state"||x[0]==="state_of_residence"||x[0]==="born_state"))value=normalizeState(value);if(p==="buyers"&&x[0]==="company_name")return `<td><button type="button" class="buyer-open" data-id="${esc(row.id)}">${esc(value)}</button></td>`;return `<td>${x[0]==="agreed_payout"?Number(value||0)>0?money(value):"No":x[0]==="retention_status"?esc(retentionInfo(row).label):esc(value)}</td>`}).join("")}<td><div class="actions"><button class="btn secondary policy-timeline" data-id="${row.id}">Timeline</button><button class="btn secondary edit" data-id="${row.id}">Edit</button><button class="btn danger del" data-id="${row.id}">Delete</button></div></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No records found.</div>';
+    $("tableArea").innerHTML=rows.length?`<table><thead><tr>${c.cols.map(x=>`<th>${esc(x[1])}</th>`).join("")}<th>Actions</th></tr></thead><tbody>${rows.map(row=>`<tr>${c.cols.map(x=>{let value=row[x[0]]??"";if(p==="policies"&&(x[0]==="state"||x[0]==="state_of_residence"||x[0]==="born_state"))value=normalizeState(value);if(p==="buyers"&&x[0]==="company_name")return `<td><button type="button" class="buyer-open" data-id="${esc(row.id)}">${esc(value)}</button></td>`;return `<td>${x[0]==="agreed_payout"?Number(value||0)>0?money(value):"No":x[0]==="retention_status"?esc(retentionInfo(row).label):esc(value)}</td>`}).join("")}<td><div class="actions"><button class="btn secondary policy-timeline" data-id="${row.id}">Timeline</button><button class="btn secondary edit" data-id="${row.id}">Edit</button>${profile?.role!=="Team"?`<button class="btn danger del" data-id="${row.id}">Delete</button>`:""}</div></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No records found.</div>';
     $("tableArea").querySelectorAll(".edit").forEach(b=>b.onclick=()=>openForm(p,data.find(x=>x.id===b.dataset.id)));
     $("tableArea").querySelectorAll(".del").forEach(b=>b.onclick=()=>deleteRow(p,b.dataset.id));
     if(p==="buyers")$("tableArea").querySelectorAll(".buyer-open").forEach(b=>b.onclick=()=>buyerPoliciesPage(b.dataset.id)); if(p==="policies")$("tableArea").querySelectorAll(".policy-timeline").forEach(b=>b.onclick=()=>policyTimelinePage(b.dataset.id,"policies"));
