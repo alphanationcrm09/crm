@@ -12,10 +12,10 @@ const corsHeaders = (origin: string) => ({
 });
 
 const SOURCES = [
-  { metric: "policies", table: "policies", column: "approval_status", adminOnly: false },
-  { metric: "draft_status", table: "policies", column: "first_draft_status", adminOnly: false },
-  { metric: "commission_status", table: "policies", column: "commission_status", adminOnly: true },
-  { metric: "retention_status", table: "policies", column: "retention_status", adminOnly: true },
+  { metric: "policies", column: "approval_status", adminOnly: false },
+  { metric: "draft_status", column: "first_draft_status", adminOnly: false },
+  { metric: "commission_status", column: "commission_status", adminOnly: true },
+  { metric: "retention_status", column: "retention_status", adminOnly: true },
 ] as const;
 
 const json = (body: unknown, status: number, headers: Record<string, string>) =>
@@ -71,35 +71,35 @@ Deno.serve(async (req: Request) => {
   const { data: adminData, error: adminError } = await supabase.rpc("is_admin_or_owner");
   const isAdmin = !adminError && adminData === true && hasAal2;
 
+  const { data: canViewPolicies, error: permissionError } = await supabase.rpc(
+    "can_crm",
+    { section: "policies", action: "view" },
+  );
+  if (permissionError || canViewPolicies !== true) {
+    return json({ error: "Policy metrics are not available for this account." }, 403, headers);
+  }
+
+  // Direct SELECT on policies is intentionally revoked. This RPC applies CRM
+  // permissions and team scoping while masking owner/admin-only finance fields
+  // from Team users. Do not replace it with a service-role query.
+  const { data: policyRows, error: policyError } = await supabase.rpc("get_policy_records");
+  if (policyError || !Array.isArray(policyRows)) {
+    return json({ error: "CRM metrics unavailable for this account." }, 403, headers);
+  }
+  if (policyRows.length >= 5000) {
+    return json({ error: "Dataset exceeds the policy metrics safety limit." }, 413, headers);
+  }
+
   const metrics: Array<{ metric: string; category: string; total: number }> = [];
 
   for (const source of SOURCES) {
     if (source.adminOnly && !isAdmin) continue;
     const counts = new Map<string, number>();
-    let offset = 0;
-    const pageSize = 500;
-    let finished = false;
 
-    while (!finished) {
-      const { data, error } = await supabase
-        .from(source.table)
-        .select(source.column)
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true })
-        .range(offset, offset + pageSize - 1);
-
-      if (error) return json({ error: "CRM metrics unavailable for this account." }, 403, headers);
-
-      for (const row of data ?? []) {
-        const raw = (row as Record<string, unknown>)[source.column];
-        const category = typeof raw === "string" && raw.trim() ? raw.trim().slice(0, 80) : "Unspecified";
-        counts.set(category, (counts.get(category) ?? 0) + 1);
-      }
-
-      const received = data?.length ?? 0;
-      offset += received;
-      finished = received < pageSize;
-      if (offset > 20000) return json({ error: "Dataset exceeds connector safety limit." }, 413, headers);
+    for (const row of policyRows) {
+      const raw = (row as Record<string, unknown>)[source.column];
+      const category = typeof raw === "string" && raw.trim() ? raw.trim().slice(0, 80) : "Unspecified";
+      counts.set(category, (counts.get(category) ?? 0) + 1);
     }
 
     for (const [category, total] of counts.entries()) {
