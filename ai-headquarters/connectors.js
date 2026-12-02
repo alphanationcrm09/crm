@@ -8,7 +8,7 @@ const SOURCES = {
     url: "https://yzhtisfmlowkcvavgsxd.supabase.co",
     publishableKey: "sb_publishable_GIhI_6sDVvzggGR1nVvEBg_psCt4iQu",
     functionName: "ai-hq-crm-metrics",
-    metrics: new Set(["policies", "draft_status", "commission_status", "retention_status"]),
+    metrics: new Set(["policies", "draft_status", "commission_status", "retention_status", "lead_status", "new_website_leads", "unassigned_website_leads"]),
   },
   website: {
     label: "Website",
